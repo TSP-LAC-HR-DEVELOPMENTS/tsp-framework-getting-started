@@ -85,23 +85,101 @@ function initPlatform() {
   });
 }
 
-// Setup ticks: one value per key, mirrored wherever the same check appears.
-const SETUP_KEY = "tsp-getting-started-setup-v1";
+// Personal confirmations are separate from imported machine observations.
+// A new key prevents old installation ticks from becoming sign-in confirmations.
+const SETUP_KEY = "tsp-getting-started-setup-v2";
 const setupSections = {
-  install: ["vscode", "git", "python", "pydeps", "codex", "github"],
-  ready: ["vscode", "git", "python", "pydeps", "codex", "github"]
+  ready: ["codex", "permissions"]
 };
 let setupState = {};
+let reportPassed = false;
 function setupBoxes() { return [...document.querySelectorAll("input[data-setup]")]; }
 function renderSetup() {
   setupBoxes().forEach(box => { box.checked = setupState[box.dataset.setup] === true; });
   const missing = setupSections.ready.filter(key => !setupState[key]).length;
   const status = document.querySelector("#ready-status");
-  status.classList.toggle("is-complete", missing === 0);
+  status.classList.toggle("is-complete", missing === 0 && reportPassed);
   status.textContent = missing === 0
-    ? "✓ Everything is ticked. Your computer is ready."
-    : `${missing} of ${setupSections.ready.length} items still open.`;
+    ? "Personal confirmations complete. Review automated results separately; SAP access is a separate check."
+    : `${missing} of ${setupSections.ready.length} personal confirmations still open. These ticks do not verify your computer.`;
   updateNavigation();
+}
+
+const CORE_CHECKS = ["python", "git", "gh", "vscode", "python_extension", "codex_extension", "git_identity", "github_auth", "github_org", "template_clone"];
+function loadReadinessReport(report, now = Date.now()) {
+  reportPassed = false;
+  const output = document.querySelector("#report-results");
+  const status = document.querySelector("#report-status");
+  output.replaceChildren();
+  status.classList.remove("is-complete");
+  try {
+    if (!report || report.schema_version !== 1 || report.tool !== "tsp-onboarding" ||
+        !Array.isArray(report.checks) || report.checks.length > 40 || !report.checks.length) {
+      throw new Error("Select a JSON report produced by the TSP setup kit.");
+    }
+    const timestamp = Date.parse(report.generated_at);
+    if (!Number.isFinite(timestamp) || timestamp > now + 300000) throw new Error("The report date is invalid. Run Check my setup again.");
+    const seen = new Set();
+    for (const item of report.checks) {
+      if (!item || typeof item.id !== "string" || seen.has(item.id) ||
+          typeof item.label !== "string" || item.label.length > 160 ||
+          !["PASS", "ACTION_NEEDED"].includes(item.status) || typeof item.required !== "boolean" ||
+          typeof item.fix !== "string" || item.fix.length > 1000 ||
+          typeof item.detail !== "string" || item.detail.length > 1000) {
+        throw new Error("This report has an unsupported format. Run Check my setup again.");
+      }
+      seen.add(item.id);
+    }
+    const required = [...CORE_CHECKS];
+    if (report.repository !== null && report.repository !== undefined) {
+      if (typeof report.repository !== "string" || !/^TSP-LAC-HR-DEVELOPMENTS\/[A-Za-z0-9_.-]{1,100}$/.test(report.repository)) {
+        throw new Error("The report's repository is invalid.");
+      }
+      required.push("repo_write", "repo_private", "repo_clone");
+    }
+    if (required.some(id => !report.checks.some(item => item.id === id && item.required))) {
+      throw new Error("This report is missing required checks. Run Check my setup again.");
+    }
+    const stale = now - timestamp > 7 * 24 * 60 * 60 * 1000;
+    const failures = report.checks.filter(item => item.required && item.status !== "PASS");
+    // Recompute from individual checks; do not trust a summary flag in a local file.
+    reportPassed = !stale && failures.length === 0;
+    status.classList.toggle("is-complete", reportPassed);
+    const result = stale ? "Report is over seven days old. Run Check my setup again."
+      : failures.length ? `${failures.length} required check(s) need action.` : "Automated checks reported PASS. Confirm Codex below; SAP access remains separate.";
+    status.textContent = `${result} Generated ${new Date(timestamp).toLocaleString()}.`;
+    if (report.repository) status.append(element("span", ` Project: ${report.repository}.`));
+    for (const item of report.checks) {
+      const row = element("li", undefined, item.status === "PASS" ? "report-pass" : "report-action");
+      row.append(element("strong", `${item.status === "PASS" ? "✓" : "!"} ${item.label}`));
+      if (item.detail) row.append(element("p", item.detail));
+      if (item.fix) row.append(element("p", `Next: ${item.fix}`));
+      output.append(row);
+    }
+  } catch (error) {
+    reportPassed = false;
+    output.replaceChildren();
+    status.textContent = error.message;
+  }
+  renderSetup();
+}
+
+function initReadinessReport() {
+  document.querySelector("#readiness-file").addEventListener("change", async event => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      if (file.size > 128 * 1024) throw new Error("Report is too large.");
+      loadReadinessReport(JSON.parse(await file.text()));
+    } catch {
+      reportPassed = false;
+      document.querySelector("#report-results").replaceChildren();
+      const status = document.querySelector("#report-status");
+      status.classList.remove("is-complete");
+      status.textContent = "Could not read this report. Select the readiness.json produced by the setup kit (maximum 128 KB).";
+      renderSetup();
+    }
+  });
 }
 function initSetup() {
   setupState = readStore(SETUP_KEY) || {};
@@ -176,7 +254,7 @@ const visited = new Set();
 let navLinks = [];
 let navSections = [];
 function stepDone(step) {
-  if (setupSections[step]) return setupSections[step].every(key => setupState[key]);
+  if (setupSections[step]) return reportPassed && setupSections[step].every(key => setupState[key]);
   if (step === "welcome" || step === "workflow") return visited.has(step);
   return false;
 }
@@ -226,6 +304,7 @@ function initNavigation() {
 initNavigation();
 initPlatform();
 initSetup();
+initReadinessReport();
 renderSetup();
 initRepositoryName();
 

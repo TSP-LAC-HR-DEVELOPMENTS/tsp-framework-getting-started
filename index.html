@@ -8,8 +8,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Getting Started · TSP SAP Framework</title>
   <link rel="icon" href="favicon.svg?v=1" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=1">
-  <script src="app.js?v=1" defer></script>
+  <link rel="stylesheet" href="styles.css?v=2">
+  <script src="app.js?v=2" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -32,7 +32,7 @@
         <a href="#welcome" data-step="welcome"><span class="nav-state" aria-hidden="true"></span><span class="nav-num">01</span> Welcome</a>
         <a href="#workflow" data-step="workflow"><span class="nav-state" aria-hidden="true"></span><span class="nav-num">02</span> How it works</a>
         <a href="#install" data-step="install"><span class="nav-state" aria-hidden="true"></span><span class="nav-num">03</span> Install your tools</a>
-        <a href="#ready" data-step="ready"><span class="nav-state" aria-hidden="true"></span><span class="nav-num">04</span> Ready check</a>
+        <a href="#ready" data-step="ready"><span class="nav-state" aria-hidden="true"></span><span class="nav-num">04</span> Check your setup</a>
         <p class="nav-label">NEW PROJECT <span>Every solution</span></p>
         <a href="#identity" data-step="identity"><span class="nav-state" aria-hidden="true"></span><span class="nav-num">05</span> Name your solution</a>
         <a href="#project" data-step="project"><span class="nav-state" aria-hidden="true"></span><span class="nav-num">06</span> Create your project</a>
@@ -40,6 +40,7 @@
         <a href="#work" data-step="work"><span class="nav-state" aria-hidden="true"></span><span class="nav-num">08</span> Work with Codex</a>
         <a href="#save" data-step="save"><span class="nav-state" aria-hidden="true"></span><span class="nav-num">09</span> Save your work</a>
         <p class="nav-label">HELP</p>
+        <a href="#abap" data-step="abap"><span class="nav-state" aria-hidden="true"></span><span class="nav-num">SAP</span> Connect ABAP tools</a>
         <a href="#glossary" data-step="glossary"><span class="nav-state" aria-hidden="true"></span><span class="nav-num">A–Z</span> Words to know</a>
         <a href="#help" data-step="help" class="nav-help"><span class="nav-state" aria-hidden="true"></span><span class="nav-num">?</span> Troubleshooting</a>
       </nav>
@@ -65,13 +66,13 @@
         </ul>
         <p class="hero-support"><strong>You stay responsible for the technical decisions and the approvals.</strong> Codex helps you analyse, design, build, test and document.<br>You do not need experience with VS Code, Git or GitHub. This guide starts from zero.</p>
 
-        <p class="small-text"><strong>Official stable release: <a href="https://github.com/TSP-LAC-HR-DEVELOPMENTS/tsp-sap-development-template/releases/tag/v0.11.0" target="_blank" rel="noopener noreferrer">v0.11.0</a></strong> — approved for general internal TSP use. Use the <a href="https://github.com/TSP-LAC-HR-DEVELOPMENTS/tsp-sap-development-template" target="_blank" rel="noopener noreferrer">official consultant template</a>. Approved baseline: <code>fe9941059ab23db1e2344e98988e644d9884b0f8</code>. This framework release does not approve customer deliverables or imply live SAP environment acceptance.</p>
+        <p class="small-text"><strong>Official stable release: <a href="https://github.com/TSP-LAC-HR-DEVELOPMENTS/tsp-sap-development-template/releases/tag/v0.12.1" target="_blank" rel="noopener noreferrer">v0.12.1</a></strong> — published for internal TSP use. Use the <a href="https://github.com/TSP-LAC-HR-DEVELOPMENTS/tsp-sap-development-template" target="_blank" rel="noopener noreferrer">official consultant template</a>. Published template baseline: <code>d89033ecb33d906ca9bfcdf567b517145686b123</code>. This framework release does not approve customer deliverables or imply live SAP environment acceptance.</p>
 
         <div class="acts" aria-label="The two parts of this guide">
           <a class="act act-setup" href="#workflow">
             <span class="act-label">PART A · GET READY</span>
             <span class="act-title">Prepare your computer</span>
-            <span class="act-text">Install the tools and check that each one works. <strong>You do this only once.</strong> It takes about 30–45 minutes.</span>
+            <span class="act-text">Install the tools and check that each one works. <strong>You do this only once.</strong> The setup kit guides you through it. Account or IT access may take longer.</span>
             <span class="act-meta">Steps 01–04</span>
           </a>
           <a class="act act-exercise" href="#identity">
@@ -106,17 +107,26 @@
       </section>
 
       <section id="install" class="section" aria-labelledby="install-title">
-        <div class="section-heading"><span class="section-number">03</span><h2 id="install-title">Install your tools</h2></div>
-        <div class="stage-intro">
-          <div><p class="eyebrow">WHAT YOU DO</p><p>Install five things on your computer, add the Framework's Python packages, and check your GitHub access.</p></div>
-          <div><p class="eyebrow">WHY</p><p>All your Framework work happens inside VS Code, on your computer.</p></div>
+        <div class="section-heading"><span class="section-number">03</span><h2 id="install-title">Set up your computer</h2></div>
+        <p class="lead">One setup kit helps you install the tools and sign in. You do not need Git, Python or an AI agent to download it.</p>
+        <div class="setup-download verify-card">
+          <p class="eyebrow">ASSISTED SETUP · PILOT 0.1.0</p>
+          <p><strong>Before you start:</strong> have your TSP-provided Codex account and GitHub account ready. Accept the TSP organization invitation. On a company-managed laptop, ask IT whether WinGet/Homebrew and extensions are allowed.</p>
+          <a class="button button-primary" href="downloads/tsp-framework-setup.zip" download>Download the setup kit · Windows + macOS</a>
+          <p class="small-text"><a href="downloads/tsp-framework-setup.zip.sha256">SHA-256 checksum</a> · <a href="https://github.com/TSP-LAC-HR-DEVELOPMENTS/tsp-framework-getting-started/tree/main/onboarding" target="_blank" rel="noopener noreferrer">Read the scripts and instructions</a>. This first version still needs a clean-laptop pilot with the team's IT settings.</p>
         </div>
-        <div class="os-switch os-switch-inline" role="group" aria-label="Show instructions for">
-          <span class="os-switch-label">Show instructions for</span>
-          <button type="button" data-os-choice="win" aria-pressed="true">Windows</button>
-          <button type="button" data-os-choice="mac" aria-pressed="false">macOS</button>
-        </div>
-
+        <ol class="steps">
+          <li><h3>Extract the ZIP</h3><p>Save it on your computer and extract all files. Keep the extracted folder so you can rerun the kit.</p></li>
+          <li><h3>Open the launcher for your computer</h3>
+            <p class="os-win">Open <strong>Start-Windows.cmd</strong>. If the ZIP is marked as blocked, review its source and use <strong>Properties → Unblock</strong> before extraction, where company policy permits. If scripts are restricted, ask IT.</p>
+            <p class="os-mac">Open <strong>Start-macOS.command</strong>. Or open Terminal, type <code>bash </code>, drag <strong>setup-macos.sh</strong> onto Terminal, then press Enter. If Homebrew is missing, ask IT to provision it from <a href="https://brew.sh" target="_blank" rel="noopener noreferrer">brew.sh</a>, or use the manual instructions below.</p>
+            <p>Choose <strong>1. Set up my computer</strong>. It detects existing tools and installs missing Git, GitHub CLI, Python and VS Code. Review installer prompts. It then installs the Python and Codex extensions and offers ABAP FS if you work with ABAP.</p>
+          </li>
+          <li><h3>Complete sign-in</h3><p>Enter missing Git commit details when asked. Finish GitHub sign-in in your browser, including MFA/SSO. Check the GitHub username shown before linking Git to that account. The utility asks before changing the GitHub credential helper.</p><p>Open VS Code and sign in to the <strong>Codex</strong> panel with the account TSP provides. Send <code>hello</code> and check that it answers. Use project-limited permissions with approval requests for broader actions.</p></li>
+        </ol>
+        <p class="expect"><span>Expected result</span> The utility prints check results and the location of a local <code>readiness.json</code> file. Continue to step 04.</p>
+        <p class="small-text">GitHub CLI is used by the utility; you do not need to learn its commands. This path uses the Codex VS Code extension. Claude and a separate Codex CLI installation are not prerequisites. The kit never connects to SAP or approves Framework decisions.</p>
+        <details class="manual-setup"><summary>Manual installation and sign-in instructions</summary>
         <article class="tool-card" id="tool-vscode">
           <header class="tool-head"><span class="tool-letter">A</span><div><h3>VS Code</h3><p>Your workspace: project files, terminal and Codex in one window.</p></div></header>
           <ol class="actions">
@@ -155,7 +165,7 @@ git config --global user.email "you@tsp.tech"</code></pre><button type="button" 
           <ol class="actions">
             <li class="os-win">Install Python from <a href="https://www.python.org/downloads/" target="_blank" rel="noopener noreferrer">python.org/downloads <span aria-hidden="true">↗</span></a> with the <strong>Python Install Manager</strong>. If it asks to add Python to PATH, say yes.</li>
             <li class="os-mac">Install the macOS package from <a href="https://www.python.org/downloads/" target="_blank" rel="noopener noreferrer">python.org/downloads <span aria-hidden="true">↗</span></a>.</li>
-            <li>Choose the newest 3.x version. The minimum is Python 3.11.</li>
+            <li>Python 3.13 is the setup kit baseline. An existing Python 3.11+ installation can also be used.</li>
           </ol>
         </article>
 
@@ -171,12 +181,8 @@ python3 --version</code></pre><button type="button" class="copy-button" data-cop
         </div>
 
         <div class="verify-card" id="python-packages">
-          <p class="eyebrow">INSTALL THE FRAMEWORK'S PYTHON PACKAGES</p>
-          <p>In the same terminal, run this once. These are the packages listed in the Framework's <code>requirements.txt</code>.</p>
-          <div class="code-block os-win"><pre><code id="pip-win">python -m pip install "PyYAML&gt;=6.0,&lt;7" "openpyxl&gt;=3.1,&lt;4" "python-docx&gt;=1.2,&lt;2"</code></pre><button type="button" class="copy-button" data-copy="pip-win" aria-label="Copy Windows package install command">Copy</button></div>
-          <div class="code-block os-mac"><pre><code id="pip-mac">python3 -m pip install "PyYAML&gt;=6.0,&lt;7" "openpyxl&gt;=3.1,&lt;4" "python-docx&gt;=1.2,&lt;2"</code></pre><button type="button" class="copy-button" data-copy="pip-mac" aria-label="Copy macOS package install command">Copy</button></div>
-          <p class="expect"><span>Expected result</span> The last line says <code>Successfully installed …</code> or <code>Requirement already satisfied</code>.</p>
-          <details class="trouble"><summary>If it does not work</summary><ul><li><strong>"No module named pip":</strong> your Python installation is not complete. Install Python again from python.org.</li><li class="os-mac"><strong>"externally-managed-environment":</strong> this Python came from Homebrew. Install Python from python.org and use that one.</li></ul></details>
+          <p class="eyebrow">PROJECT PYTHON PACKAGES</p>
+          <p>Install packages separately for each project, after cloning it. The setup kit's <strong>Create/open my project</strong> does this from the repository's <code>requirements.txt</code>. For manual setup, see <a href="#project-packages">step 06</a>.</p>
         </div>
 
         <article class="tool-card tool-card-claude" id="tool-codex">
@@ -185,7 +191,7 @@ python3 --version</code></pre><button type="button" class="copy-button" data-cop
             <li>Open the Extensions view (<kbd class="os-win">Ctrl+Shift+X</kbd><kbd class="os-mac">Cmd+Shift+X</kbd>), search <strong>Codex</strong> and install <strong>Codex – OpenAI's coding agent</strong> by <strong>OpenAI</strong>. Check the publisher: it must be OpenAI.</li>
             <li>Click the <strong>Codex</strong> icon in the left bar to open the Codex panel. If you do not see it, open Command Palette and run <strong>Codex: Open Codex Sidebar</strong>.</li>
             <li>Click <strong>Sign in with ChatGPT</strong> and finish the sign-in in your browser. Use the Codex account that TSP provides to you. You do not need to buy one.</li>
-            <li>Below the message box, check the mode. Use <strong>Agent</strong>. In Agent mode Codex can read and change files inside your project, and it asks you before it does more. <strong>Do not use "Agent (full access)".</strong></li>
+            <li>Below the message box, check the mode. Use <strong>project-limited permissions</strong> (Agent or Auto, depending on the version). Codex can work inside your project and requests approval for broader actions. <strong>Do not use "Agent (full access)".</strong></li>
           </ol>
           <p class="expect"><span>Expected result</span> A chat panel with a message box. Type <code>hello</code> and Codex answers.</p>
           <details class="trouble"><summary>If it does not work</summary><ul><li><strong>No Codex icon after install:</strong> Command Palette → <strong>Developer: Reload Window</strong>.</li><li><strong>Sign-in fails or says you have no access:</strong> check that you use the account TSP provided. If you do not have one yet, contact <strong>Guido Reboredo</strong> (HR Technology Director).</li><li class="os-win"><strong>Codex cannot run commands on Windows:</strong> update VS Code and the Codex extension to the latest version, then reload the window. If it still fails, contact <strong>Guido Reboredo</strong> (HR Technology Director).</li></ul></details>
@@ -198,37 +204,36 @@ python3 --version</code></pre><button type="button" class="copy-button" data-cop
             <li>Send your GitHub username to <strong>Guido Reboredo</strong> (HR Technology Director) and ask to join the organization. Accept the invitation email.</li>
             <li>Open the <a href="https://github.com/TSP-LAC-HR-DEVELOPMENTS/tsp-sap-development-template" target="_blank" rel="noopener noreferrer">TSP development template <span aria-hidden="true">↗</span></a>.</li>
           </ol>
-          <p class="expect"><span>Expected result</span> You see the template and a green <strong>Use this template</strong> button. If GitHub shows "404", you do not have access yet. Check that you accepted the invitation.</p>
+          <p class="expect"><span>Expected result</span> You can open the template. This checks browser visibility only; verify local authentication and project write access with the setup kit. A 404 can also mean the wrong account or missing SSO authorization.</p>
         </article>
 
-        <fieldset class="section-checks" data-section-checks="install">
-          <legend>Tick what is done</legend>
-          <label><input type="checkbox" data-setup="vscode"> VS Code and Python extension installed</label>
-          <label><input type="checkbox" data-setup="git"> Git works</label>
-          <label><input type="checkbox" data-setup="python"> Python 3.11+ works</label>
-          <label><input type="checkbox" data-setup="pydeps"> Framework Python packages installed</label>
-          <label><input type="checkbox" data-setup="codex"> Codex signed in, Agent mode</label>
-          <label><input type="checkbox" data-setup="github"> I can open the template on GitHub</label>
-        </fieldset>
+
+        <article class="tool-card"><h3>GitHub CLI · for the setup utility</h3><p>Install from <a href="https://cli.github.com" target="_blank" rel="noopener noreferrer">cli.github.com</a>, then reopen the kit. Basic VS Code clone/push also works without this CLI; the utility uses it to verify accounts and prepare projects.</p></article>
+        </details>
       </section>
 
       <section id="ready" class="section ready-section" aria-labelledby="ready-title">
-        <div class="section-heading"><span class="section-number">04</span><h2 id="ready-title">Your computer is ready</h2></div>
-        <p>Tick everything that is true. If something is not ticked, finish it first, or contact <strong>Guido Reboredo</strong> (HR Technology Director).</p>
+        <div class="section-heading"><span class="section-number">04</span><h2 id="ready-title">Check your setup</h2></div>
+        <p>Reopen the setup kit and choose <strong>2. Check my setup</strong>. It checks the installed tools, Git identity, signed-in GitHub account, active TSP membership and Git access to the template. It reports the next action for each problem.</p>
+        <div class="verify-card report-card">
+          <p class="eyebrow">AUTOMATED CHECK RESULTS</p>
+          <p>The utility saves <code>readiness.json</code> in <code>TSP-Onboarding</code> inside your user folder. Optionally select that file here. It stays on your computer; nothing is uploaded or stored by this page.</p>
+          <label for="readiness-file">Open a local readiness report</label>
+          <input id="readiness-file" type="file" accept=".json,application/json">
+          <p id="report-status" role="status">No report selected. This page has not checked your computer.</p>
+          <ul id="report-results" class="report-results"></ul>
+          <p class="small-text">Results describe the computer and account used when the report was made. The page displays the report; it does not independently verify it. Recheck after changing accounts or tools. Project write access is checked separately when you open/create a project; no test push is made.</p>
+        </div>
         <fieldset class="ready-list" data-section-checks="ready">
-          <legend class="visually-hidden">Ready check</legend>
-          <label><input type="checkbox" data-setup="vscode"> VS Code and Python extension installed</label>
-          <label><input type="checkbox" data-setup="git"> Git works</label>
-          <label><input type="checkbox" data-setup="python"> Python 3.11+ works</label>
-          <label><input type="checkbox" data-setup="pydeps"> Framework Python packages installed</label>
-          <label><input type="checkbox" data-setup="codex"> Codex signed in, Agent mode</label>
-          <label><input type="checkbox" data-setup="github"> I can open the template on GitHub</label>
+          <legend>Confirm these yourself · personal checklist</legend>
+          <label><input type="checkbox" data-setup="codex"> Codex answers hello using my TSP-provided account</label>
+          <label><input type="checkbox" data-setup="permissions"> Codex uses project-limited permissions and requests approval for broader actions</label>
         </fieldset>
         <p class="ready-status" id="ready-status" aria-live="polite"></p>
         <div class="ready-cta">
-          <a class="button button-primary button-large" href="#identity">Start your first development <span aria-hidden="true">→</span></a>
-          <p class="small-text">You do not need to repeat Part A for the next projects.</p>
-          <button type="button" class="link-button" id="reset-setup">Clear ticks</button>
+          <a class="button button-primary button-large" href="#identity">Prepare your first project <span aria-hidden="true">→</span></a>
+          <p class="small-text">Resolve failed automated checks before starting. SAP connection readiness is a <a href="#abap">separate step for ABAP</a>.</p>
+          <button type="button" class="link-button" id="reset-setup">Clear personal checklist</button>
         </div>
       </section>
 
@@ -271,6 +276,14 @@ python3 --version</code></pre><button type="button" class="copy-button" data-cop
           <div><p class="eyebrow">WHY</p><p>The repository holds everything the Framework produces: specifications, design, code, tests, evidence and approvals.</p></div>
         </div>
 
+        <div class="verify-card">
+          <p class="eyebrow">ASSISTED PROJECT SETUP</p>
+          <p>Reopen the setup kit and choose <strong>3. Create/open my project</strong>. Choose an existing private TSP repository, or create one using the Client, Solution ID and short name from step 05.</p>
+          <p>The utility previews the exact name, private visibility and local folder. Type <code>CREATE</code> only after reviewing a new repository's details. It checks write permission, clones the project, installs its <code>requirements.txt</code> into <code>.venv</code>, and opens a VS Code workspace using that Python environment.</p>
+          <p>Review the repository before agreeing to install its requirements. If an installation fails, fix the reported issue and rerun <strong>Open existing</strong>. The utility preserves the repository and existing settings.</p>
+          <p class="small-text">Existing projects keep their current Framework version. The kit does not approve gates, push changes or grant SAP access.</p>
+        </div>
+        <details class="manual-setup"><summary>Create and prepare the project manually</summary>
         <ol class="steps">
           <li>
             <h3>Create the repository from the template</h3>
@@ -295,12 +308,22 @@ code .</code></pre><button type="button" class="copy-button" data-copy="clone-co
             <p>VS Code asks: <em>"This folder has tasks that run automatically. Do you allow them?"</em> Choose <strong>Allow</strong>. This task opens the <strong>Framework status page</strong> in your browser (see step 07).</p>
           </li>
         </ol>
+        <div class="verify-card" id="project-packages">
+          <p class="eyebrow">PREPARE THIS PROJECT'S PYTHON ENVIRONMENT</p>
+          <p>In the VS Code terminal inside the cloned project, run:</p>
+          <div class="code-block os-win"><pre><code id="project-pip-win">python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt</code></pre><button type="button" class="copy-button" data-copy="project-pip-win">Copy</button></div>
+          <div class="code-block os-mac"><pre><code id="project-pip-mac">python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt</code></pre><button type="button" class="copy-button" data-copy="project-pip-mac">Copy</button></div>
+          <p>Command Palette → <strong>Python: Select Interpreter</strong> → select this project's <strong>.venv</strong>. Repeat package setup for each new project. If .venv is not already ignored by Git, ask Codex to exclude this local environment before committing.</p>
+        </div>
+        </details>
         <details class="trouble trouble-standalone"><summary>Cannot clone or sign in to GitHub?</summary><ul><li><strong>Your repository is not in the list:</strong> check that you created it under <code>TSP-LAC-HR-DEVELOPMENTS</code>, and that you are signed in with the right GitHub account.</li><li class="os-win"><strong>The sign-in window keeps coming back:</strong> the Git sign-in helper opens a browser window. Finish the sign-in there.</li><li class="os-mac"><strong>Sign-in fails in Terminal:</strong> use <strong>Git: Clone → Clone from GitHub</strong> in VS Code. It signs you in through the browser.</li></ul></details>
       </section>
 
       <section id="start" class="section start-section" aria-labelledby="start-title">
         <div class="section-heading"><span class="section-number">07</span><h2 id="start-title">Start the Framework</h2></div>
-        <p>In the VS Code window with <strong>your project</strong>, open the Codex panel. Check that the mode is <strong>Agent</strong>.</p>
+        <p>In the VS Code window with <strong>your project</strong>, open the Codex panel. Use <strong>project-limited permissions</strong> (Agent or Auto, depending on the version).</p>
         <p>Send Codex only this message:</p>
         <div class="prompt-card main-prompt"><code id="start-prompt">Start a new project.</code><button type="button" class="button button-primary" data-copy="start-prompt">Copy</button></div>
         <p class="start-handover"><strong>From here, the Framework guides you.</strong> You do not need to know which step comes next, which files to open or what to edit.</p>
@@ -348,7 +371,7 @@ code .</code></pre><button type="button" class="copy-button" data-copy="clone-co
         <div class="safety-card" id="permissions">
           <p class="eyebrow">PERMISSIONS AND SAFETY</p>
           <ul>
-            <li><strong>Use Agent mode.</strong> Codex can change files in your project. It asks you before it uses the internet or works outside the project folder. Read each request. Allow it only when it makes sense.</li>
+            <li><strong>Use project-limited permissions.</strong> Codex can work inside your project and requests approval for broader actions. Read each request and allow it only when it makes sense. Labels and behavior depend on your client version and company policy.</li>
             <li><strong>Do not use "Agent (full access)".</strong> It removes these questions.</li>
             <li><strong>Never paste passwords, keys or real employee data</strong> into Codex or into project files. Keep credentials in SAP Integration Suite security material.</li>
             <li>Make changes in SAP only when the Framework says implementation is approved.</li>
@@ -372,30 +395,28 @@ code .</code></pre><button type="button" class="copy-button" data-copy="clone-co
       </section>
 
       <section id="save" class="section" aria-labelledby="save-title">
-        <div class="section-heading"><span class="section-number">09</span><h2 id="save-title">Save your work to GitHub</h2></div>
-        <p class="lead">Your files are on your computer. To keep them safe and share them with the team, send them to GitHub. Do this at the end of each work session.</p>
-        <ol class="steps">
-          <li>
-            <h3>Open Source Control</h3>
-            <p>Click the <strong>Source Control</strong> icon in the left bar (three circles joined by lines), or press <kbd class="os-win">Ctrl+Shift+G</kbd><kbd class="os-mac">Ctrl+Shift+G</kbd>. You see the list of changed files.</p>
-          </li>
-          <li>
-            <h3>Commit</h3>
-            <p>A <strong>commit</strong> is a saved version with a short message. Type a message that says what you did, for example <code>Technical design approved</code>, and click <strong>Commit</strong>.</p>
-            <p class="small-text">If VS Code asks to stage all changes, choose <strong>Yes</strong>.</p>
-          </li>
-          <li>
-            <h3>Push</h3>
-            <p><strong>Push</strong> sends your commits to GitHub. Click <strong>Sync Changes</strong>.</p>
-            <p class="expect"><span>Expected result</span> On github.com, your repository shows your latest message next to the files.</p>
-          </li>
-        </ol>
-        <p>You can also ask Codex:</p>
-        <div class="prompt-card"><code id="p-commit">Commit and push my changes with a clear message.</code><button type="button" class="copy-button" data-copy="p-commit" aria-label="Copy commit message request">Copy</button></div>
-        <p class="small-text">Codex shows you what it will send. Check that there are no passwords or real data in the list.</p>
+        <div class="section-heading"><span class="section-number">09</span><h2 id="save-title">Keep your work on GitHub</h2></div>
+        <p class="lead">In Framework v0.12.1, Codex updates the README, validates the work, commits the relevant files and pushes at main milestones in Standard and FastDelivery.</p>
+        <p>It reports the commit and push result. If access or the network fails, it reports <strong>GitHub synchronization pending</strong> and a concrete corrective action. A local commit is not yet a successful push.</p>
+        <div class="verify-card"><p class="eyebrow">AT THE END OF YOUR SESSION</p><p>You can ask Codex to save reviewed work that has not reached a milestone yet:</p>
+          <div class="prompt-card"><code id="p-commit">Review this session's changed files, update the README if needed, validate, then commit and push only the relevant work. Preserve unrelated changes and report the observed push result.</code><button type="button" class="copy-button" data-copy="p-commit">Copy</button></div>
+        </div>
+        <p>Review the files being sent. Keep passwords, local Python environments and real employee data out of Git. If push is rejected, ask Codex to explain the cause and the next action; do not force-push or automatically merge to clear it.</p>
+        <p class="small-text">Older projects follow their recorded Framework version. Ask the Technical Lead about an explicit update if milestone synchronization is unavailable. Sending files to GitHub does not approve a Framework decision or replace SAP transports.</p>
       </section>
 
       <!-- ============================== HELP ============================== -->
+      <section id="abap" class="section" aria-labelledby="abap-title">
+        <div class="section-heading"><span class="section-number">SAP</span><h2 id="abap-title">Connect your ABAP tools</h2></div>
+        <p class="lead">ABAP FS installation and SAP access are separate. You can first try the Framework with synthetic local ABAP files while connection access is being prepared.</p>
+        <ol class="steps">
+          <li><h3>Confirm the authorized system with Basis and your Technical Lead</h3><p>Obtain the approved DEV/QA system, client and access. Basis checks network/VPN access and the ADT service <code>/sap/bc/adt</code>. Framework initialization or an installed extension does not grant SAP permission. Production access is prohibited under the default AI data policy.</p></li>
+          <li><h3>Add the connection in ABAP FS</h3><p>Install <strong>ABAP remote filesystem</strong> by <strong>murbani</strong> (<code>murbani.vscode-abap-remote-fs</code>), or choose ABAP during assisted setup. In Command Palette run <strong>ABAP FS: Connection Manager</strong> and add the authorized system, client, user and language. Keep system configuration local and credentials in the extension's secure store.</p></li>
+          <li><h3>Verify source access, then configure the AI connection separately</h3><p>Use <strong>ABAP FS: Connect to an SAP system</strong>. Verify only an authorized source object. Seeing it in the editor does not establish that Codex can access it. The Technical Lead configures and checks the appropriate AI/MCP integration under project policy; the setup kit does not start it.</p><p>Keep access restricted to the approved systems and operations. Disabling source edits alone does not prevent data queries or other SAP operations. Do not enable write, activation, transport or employee-data access merely to complete onboarding.</p></li>
+        </ol>
+        <p class="small-text">Follow the current <a href="https://github.com/marcellourbani/vscode_abap_remote_fs#installation" target="_blank" rel="noopener noreferrer">ABAP FS installation instructions</a> and <a href="https://marcellourbani.github.io/vscode_abap_remote_fs/mcp-server/" target="_blank" rel="noopener noreferrer">AI/MCP connection documentation</a>. SAP connection approval is independent from workstation checks and Framework lifecycle approvals.</p>
+      </section>
+
       <section id="glossary" class="section" aria-labelledby="glossary-title">
         <div class="section-heading"><span class="section-number">A–Z</span><h2 id="glossary-title">Words to know</h2></div>
         <dl class="glossary">
@@ -426,9 +447,9 @@ code .</code></pre><button type="button" class="copy-button" data-copy="clone-co
           <div><dt><span class="layer-tag">VS CODE</span>I cannot find a command or extension</dt><dd>Type the command name in Command Palette exactly as shown. If nothing appears, install the extension and run <strong>Developer: Reload Window</strong>.</dd></div>
           <div><dt><span class="layer-tag">CODEX</span>Not signed in, or no answer</dt><dd>Open the Codex panel and sign in again. Check your internet connection. Start a new chat with the <strong>+</strong> button.</dd></div>
           <div><dt><span class="layer-tag">CODEX</span>Codex does not follow the Framework</dt><dd>Check that VS Code shows <strong>your project folder</strong> (with <code>AGENTS.md</code>), not a parent folder. Then ask <code>What should I do next?</code></dd></div>
-          <div><dt><span class="layer-tag">PYTHON</span>"No module named yaml" or similar</dt><dd>Run the package install command from step 03 again.</dd></div>
+          <div><dt><span class="layer-tag">PYTHON</span>"No module named yaml" or similar</dt><dd>Use Create/open my project in the setup kit to prepare this project’s .venv. In VS Code select that interpreter; see step 06.</dd></div>
           <div><dt><span class="layer-tag">GIT / GITHUB</span>Cannot clone, push or sign in</dt><dd>Use <strong>Git: Clone → Clone from GitHub</strong> in VS Code to sign in through the browser. If you see "404" or "permission denied", ask for access to the organization.</dd></div>
-          <div><dt><span class="layer-tag">FRAMEWORK</span>I do not see the status page</dt><dd>Command Palette → <strong>Tasks: Run Task</strong> → <strong>Framework: Live Dashboard</strong>. If it fails, check that the Python extension is installed and the Python packages from step 03 are installed. See <a href="#status-page">step 07</a>.</dd></div>
+          <div><dt><span class="layer-tag">FRAMEWORK</span>I do not see the status page</dt><dd>Command Palette → <strong>Tasks: Run Task</strong> → <strong>Framework: Live Dashboard</strong>. If it fails, check that the Python extension is installed and this project’s .venv interpreter and packages from step 06 are selected. See <a href="#status-page">step 07</a>.</dd></div>
           <div><dt><span class="layer-tag">FRAMEWORK</span>Codex runs, but I do not know what to do</dt><dd>Open <code>START-HERE.md</code> and read <strong>Your Next Action</strong>, or ask Codex <code>What should I do next?</code> Do not edit Framework files by hand.</dd></div>
         </dl>
         <p class="small-text links-line">Official documentation: <a href="https://code.visualstudio.com/docs" target="_blank" rel="noopener noreferrer">VS Code <span aria-hidden="true">↗</span></a> · <a href="https://developers.openai.com/codex/ide" target="_blank" rel="noopener noreferrer">Codex in VS Code <span aria-hidden="true">↗</span></a> · <a href="https://code.visualstudio.com/docs/sourcecontrol/overview" target="_blank" rel="noopener noreferrer">Git in VS Code <span aria-hidden="true">↗</span></a> · <a href="https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template" target="_blank" rel="noopener noreferrer">GitHub templates <span aria-hidden="true">↗</span></a></p>
