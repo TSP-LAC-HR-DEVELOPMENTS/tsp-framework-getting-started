@@ -23,6 +23,7 @@
   font-size: 15px;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { scroll-padding-top: 28px; }
 body { margin: 0; background: #fff; }
 a { color: var(--blue); text-decoration-thickness: 1px; text-underline-offset: 3px; }
@@ -87,6 +88,22 @@ html[data-os] kbd.os-win + kbd.os-mac { margin-left: 0; }
 .os-switch-inline .os-switch-label { width: auto; margin: 0 8px 0 0; }
 .mobile-progress { display: none; }
 main { min-width: 0; }
+
+/* Three pages within the guide, with their own progress navigation. */
+:root { --guide-tabs-height: 72px; }
+.guide-tabs { position: sticky; top: 0; z-index: 30; background: #fff; border-bottom: 1px solid var(--border); }
+.guide-tabs-inner { display: flex; gap: 12px; height: var(--guide-tabs-height); max-width: 1256px; margin: auto; padding: 0 40px; }
+.guide-tab { flex: 1; min-width: 0; margin: 8px 0; padding: 6px 18px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 3px; border: 1px solid transparent; border-radius: 6px; background: #fff; color: var(--body); text-align: left; line-height: 1.25; }
+.guide-tab strong { font-size: 15px; }
+.guide-tab span { font-size: 11px; color: var(--muted); }
+.guide-tab:hover { background: var(--soft); }
+.guide-tab[aria-selected="true"] { background: var(--blue-wash); border-color: var(--blue-line); box-shadow: inset 0 -2px var(--blue); }
+.guide-tab[aria-selected="true"] strong { color: var(--blue-deep); }
+.has-guide-tabs { scroll-padding-top: calc(var(--guide-tabs-height) + 28px); }
+.has-guide-tabs .sidebar { top: calc(var(--guide-tabs-height) + 24px); max-height: calc(100vh - var(--guide-tabs-height) - 24px); padding-top: 40px; }
+.guide-panel > .part-band { margin-top: 40px; }
+.panel-intro { padding: 44px 0 20px; border-bottom: 1px solid var(--border); }
+.panel-intro h1 { font-size: clamp(30px, 4vw, 40px); letter-spacing: -1px; margin: 10px 0 16px; }
 
 /* Hero */
 .hero { padding: 60px 0 48px; border-bottom: 1px solid var(--border); scroll-margin-top: 24px; }
@@ -479,6 +496,7 @@ dialog textarea { margin-bottom: 18px; }
 
 @media (min-width: 1400px) { .page-shell { gap: 80px; } }
 @media (max-width: 1100px) {
+  .guide-tabs-inner { padding: 0 28px; }
   .page-shell { grid-template-columns: 196px minmax(0, 1fr); gap: 34px; padding: 0 28px; }
   .header-inner { padding: 22px 28px; }
   .facts { grid-template-columns: 1fr; }
@@ -492,6 +510,12 @@ dialog textarea { margin-bottom: 18px; }
   .rule-card { padding: 16px; }
 }
 @media (max-width: 820px) {
+  :root { --guide-tabs-height: 56px; }
+  .guide-tabs-inner { max-width: 740px; gap: 6px; }
+  .guide-tab { align-items: center; padding: 6px 10px; text-align: center; }
+  .guide-tab span { display: none; }
+  .has-guide-tabs .mobile-progress { top: var(--guide-tabs-height); }
+  html.has-guide-tabs { scroll-padding-top: calc(var(--guide-tabs-height) + 64px); }
   .page-shell { display: block; max-width: 740px; }
   .sidebar { display: none; }
   .mobile-progress { display: block; position: sticky; top: 0; z-index: 20; background: #fffffff2; backdrop-filter: blur(6px); border-bottom: 1px solid var(--border); }
@@ -516,6 +540,8 @@ dialog textarea { margin-bottom: 18px; }
   .section, .hero, .checkpoint, .tool-card { scroll-margin-top: 64px; }
 }
 @media (max-width: 560px) {
+  .guide-tabs-inner { padding: 0 20px; }
+  .guide-tab strong { font-size: 13px; }
   :root { font-size: 14px; }
   .page-shell { padding: 0 20px; }
   .mobile-progress summary { padding: 10px 20px; }
@@ -586,7 +612,7 @@ dialog textarea { margin-bottom: 18px; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 @media (prefers-reduced-motion: reduce) { .act { transition: none; } }
 @media print {
-  .sidebar, .mobile-progress, .copy-button, .button, .toast, .skip-link, .os-switch, .link-button { display: none !important; }
+  .sidebar, .guide-tabs, .mobile-progress, .copy-button, .button, .toast, .skip-link, .os-switch, .link-button { display: none !important; }
   html[data-os] .os-win, html[data-os] .os-mac { display: revert !important; }
   .page-shell { display: block; }
   .hero, .section { padding: 24px 0; }
