@@ -16,11 +16,11 @@ Three tabs separate **Get ready** (one-time computer setup), **New project** (ea
 - **Work:** say `Start a new project.` and follow the Framework. v0.12.1 updates the README and pushes scoped work at main milestones in Standard and FastDelivery.
 - **ABAP:** separate Basis/Technical Lead connection steps cover ADT, ABAP FS and AI-tool access. The kit never connects to SAP or starts MCP.
 
-## Setup kit · pilot 0.1.0
+## Setup kit · pilot 0.1.1
 
-[Download](https://tsp-lac-hr-developments.github.io/tsp-framework-getting-started/downloads/tsp-framework-setup.zip) · [Instructions and behavior](onboarding/README.md) · [Source](onboarding/)
+[Download](https://tsp-lac-hr-developments.github.io/tsp-framework-getting-started/downloads/tsp-framework-setup.zip?v=0.1.1) · [Instructions and behavior](onboarding/README.md) · [Source](onboarding/)
 
-Windows uses WinGet; macOS uses an existing Homebrew installation. Company policy may require IT to provision tools or sign scripts. The kit never changes execution policy, installs Homebrew, silently replaces Git identity, reads AI credential files, self-approves decisions, or upgrades an existing project's framework. Human authentication, access approval and review of installer prompts remain explicit.
+Windows uses WinGet and now checks PowerShell policy/signature/download marking before starting the unsigned pilot script. It reports separate recovery actions for RemoteSigned, AllSigned and Restricted; it never unblocks a file or changes policy automatically. Native Windows regression tests reproduce the Internet-marked unsigned-script failure. macOS uses an existing Homebrew installation. Company policy may require IT to provision tools or sign scripts. The kit never changes execution policy, installs Homebrew, silently replaces Git identity, reads AI credential files, self-approves decisions, or upgrades an existing project's framework. Human authentication, access approval and review of installer prompts remain explicit.
 
 CI checks behavior on Windows, macOS and Linux, native PowerShell syntax, Bash syntax, DOM behavior and the reproducible download. Install/authentication/network mutations are mocked. **A real clean-laptop pilot with the team's IT settings remains required before broad rollout.** No CI result claims live SAP acceptance.
 

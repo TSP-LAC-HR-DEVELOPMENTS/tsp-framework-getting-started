@@ -200,7 +200,7 @@ test('links, copy controls and identifiers remain valid after guide changes', ()
     assert.ok(document.querySelector(link.getAttribute('href')), link.getAttribute('href'));
   }
   for (const button of document.querySelectorAll('[data-copy]')) assert.ok(document.getElementById(button.dataset.copy));
-  assert.ok(document.querySelector('a[href="downloads/tsp-framework-setup.zip"]'));
+  assert.ok(document.querySelector('a[href="downloads/tsp-framework-setup.zip?v=0.1.1"]'));
   assert.equal(document.querySelector('.manual-setup').open, false);
   assert.match(document.querySelector('meta[http-equiv="Content-Security-Policy"]').content, /connect-src 'none'/);
   dom.window.close();

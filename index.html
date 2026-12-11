@@ -125,15 +125,15 @@
         <div class="section-heading"><span class="section-number">03</span><h2 id="install-title">Set up your computer</h2></div>
         <p class="lead">One setup kit helps you install the tools and sign in. You do not need Git, Python or an AI agent to download it.</p>
         <div class="setup-download verify-card">
-          <p class="eyebrow">ASSISTED SETUP · PILOT 0.1.0</p>
+          <p class="eyebrow">ASSISTED SETUP · PILOT 0.1.1</p>
           <p><strong>Before you start:</strong> have your TSP-provided Codex account and GitHub account ready. Accept the TSP organization invitation. On a company-managed laptop, ask IT whether WinGet/Homebrew and extensions are allowed.</p>
-          <a class="button button-primary" href="downloads/tsp-framework-setup.zip" download>Download the setup kit · Windows + macOS</a>
-          <p class="small-text"><a href="downloads/tsp-framework-setup.zip.sha256">SHA-256 checksum</a> · <a href="https://github.com/TSP-LAC-HR-DEVELOPMENTS/tsp-framework-getting-started/tree/main/onboarding" target="_blank" rel="noopener noreferrer">Read the scripts and instructions</a>. This first version still needs a clean-laptop pilot with the team's IT settings.</p>
+          <a class="button button-primary" href="downloads/tsp-framework-setup.zip?v=0.1.1" download>Download the setup kit · Windows + macOS</a>
+          <p class="small-text"><a href="downloads/tsp-framework-setup.zip.sha256?v=0.1.1">SHA-256 checksum</a> · <a href="https://github.com/TSP-LAC-HR-DEVELOPMENTS/tsp-framework-getting-started/tree/main/onboarding" target="_blank" rel="noopener noreferrer">Read the scripts and instructions</a>. This first version still needs a clean-laptop pilot with the team's IT settings.</p>
         </div>
         <ol class="steps">
           <li><h3>Extract the ZIP</h3><p>Save it on your computer and extract all files. Keep the extracted folder so you can rerun the kit.</p></li>
           <li><h3>Open the launcher for your computer</h3>
-            <p class="os-win">Open <strong>Start-Windows.cmd</strong>. If the ZIP is marked as blocked, review its source and use <strong>Properties → Unblock</strong> before extraction, where company policy permits. If scripts are restricted, ask IT.</p>
+            <p class="os-win">Open <strong>Start-Windows.cmd</strong>. It first checks the PowerShell policy, script signature and download mark. This pilot's PowerShell script is unsigned. If it reports a block, follow <a href="#windows-signature">Windows: script not digitally signed</a> below. The launcher does not change policy or unblock files automatically.</p>
             <p class="os-mac">Open <strong>Start-macOS.command</strong>. Or open Terminal, type <code>bash </code>, drag <strong>setup-macos.sh</strong> onto Terminal, then press Enter. If Homebrew is missing, ask IT to provision it from <a href="https://brew.sh" target="_blank" rel="noopener noreferrer">brew.sh</a>, or use the manual instructions below.</p>
             <p>Choose <strong>1. Set up my computer</strong>. It detects existing tools and installs missing Git, GitHub CLI, Python and VS Code. Review installer prompts. It then installs the Python and Codex extensions and offers ABAP FS if you work with ABAP.</p>
           </li>
@@ -141,6 +141,19 @@
         </ol>
         <p class="expect"><span>Expected result</span> The utility prints check results and the location of a local <code>readiness.json</code> file. Continue to step 04.</p>
         <p class="small-text">GitHub CLI is used by the utility; you do not need to learn its commands. This path uses the Codex VS Code extension. Claude and a separate Codex CLI installation are not prerequisites. The kit never connects to SAP or approves Framework decisions.</p>
+        <details class="manual-setup trouble-standalone" id="windows-signature">
+          <summary>Windows: script not digitally signed or scripts disabled</summary>
+          <p><strong>This happens before installation.</strong> Open the extracted kit folder, then follow the case printed by <code>Start-Windows.cmd</code>:</p>
+          <ul>
+            <li><strong>RemoteSigned + Internet download mark:</strong> review <code>setup-windows.ps1</code> from the official TSP download. If company policy permits it, right-click that exact file → <strong>Properties → Unblock → Apply</strong>. Reopen <code>Start-Windows.cmd</code>. If the ZIP was already extracted, unblocking only the ZIP afterward may leave the extracted script blocked.</li>
+            <li><strong>AllSigned:</strong> IT must review and sign the script with a trusted, approved code-signing certificate, or provision the tools using an approved method. Unblocking the file alone does not meet that policy.</li>
+            <li><strong>Restricted / scripts disabled:</strong> ask IT for an approved deployment method or script policy. Do not use a blanket policy override as an installation step.</li>
+          </ul>
+          <p>To unblock just the reviewed script under RemoteSigned, open PowerShell <strong>in the extracted kit folder</strong> and run:</p>
+          <div class="code-block"><pre><code id="windows-unblock">Unblock-File -LiteralPath .\setup-windows.ps1</code></pre><button type="button" class="copy-button" data-copy="windows-unblock">Copy</button></div>
+          <p>Read-only diagnosis: from a terminal in the kit folder run <code>.\Start-Windows.cmd --diagnose</code>. To inspect policy scopes, run <code>Get-ExecutionPolicy -List</code> in PowerShell. No installer runs in diagnostic mode.</p>
+          <p class="small-text"><a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_execution_policies?view=powershell-5.1" target="_blank" rel="noopener noreferrer">Microsoft: execution policies</a> · <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/unblock-file?view=powershell-5.1" target="_blank" rel="noopener noreferrer">Microsoft: Unblock-File</a></p>
+        </details>
         <details class="manual-setup"><summary>Manual installation and sign-in instructions</summary>
         <article class="tool-card" id="tool-vscode">
           <header class="tool-head"><span class="tool-letter">A</span><div><h3>VS Code</h3><p>Your workspace: project files, terminal and Codex in one window.</p></div></header>
@@ -469,6 +482,7 @@ code .</code></pre><button type="button" class="copy-button" data-copy="clone-co
           <div><p class="eyebrow">INSTALLATION OR ACCESS PROBLEM</p><p>Contact <strong>Guido Reboredo</strong> (HR Technology Director).</p></div>
         </div>
         <dl class="layer-help">
+          <div class="os-win"><dt><span class="layer-tag">WINDOWS</span>setup-windows.ps1 is not digitally signed</dt><dd>Open <a href="#windows-signature">Windows script recovery</a>. RemoteSigned with a downloaded file, AllSigned and Restricted need different actions. The launcher reports which case applies.</dd></div>
           <div><dt><span class="layer-tag">VS CODE</span>I cannot find a command or extension</dt><dd>Type the command name in Command Palette exactly as shown. If nothing appears, install the extension and run <strong>Developer: Reload Window</strong>.</dd></div>
           <div><dt><span class="layer-tag">CODEX</span>Not signed in, or no answer</dt><dd>Open the Codex panel and sign in again. Check your internet connection. Start a new chat with the <strong>+</strong> button.</dd></div>
           <div><dt><span class="layer-tag">CODEX</span>Codex does not follow the Framework</dt><dd>Check that VS Code shows <strong>your project folder</strong> (with <code>AGENTS.md</code>), not a parent folder. Then ask <code>What should I do next?</code></dd></div>
