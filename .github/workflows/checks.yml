@@ -30,7 +30,7 @@ jobs:
       - run: python -m unittest discover -s tests -p "test_*.py" -v
       - name: Parse Windows installer
         if: runner.os == 'Windows'
-        shell: pwsh
+        shell: powershell
         run: ./tools/check-powershell.ps1
       - name: Parse macOS launchers
         if: runner.os != 'Windows'
