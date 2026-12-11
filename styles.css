@@ -148,6 +148,21 @@ main { min-width: 0; }
 .verify-card .eyebrow { margin-bottom: 6px; }
 .verify-card > p { font-size: 14px; }
 
+/* Assisted setup, with measured results separate from personal confirmations. */
+.setup-download .button { margin: 8px 0 16px; }
+.manual-setup { margin-top: 24px; border: 1px solid var(--border); border-radius: 9px; padding: 18px 20px; }
+.manual-setup > summary { color: var(--ink); font-weight: 650; cursor: pointer; }
+.manual-setup[open] > summary { margin-bottom: 20px; }
+.report-card label { display: block; font-weight: 650; color: var(--ink); margin-bottom: 8px; }
+.report-card input[type="file"] { display: block; max-width: 100%; margin-bottom: 16px; }
+.report-results { list-style: none; padding: 0; margin: 12px 0 0; }
+.report-results li { padding: 10px 12px; border-left: 3px solid var(--border); margin: 8px 0; overflow-wrap: anywhere; }
+.report-results p { font-size: 13px; margin: 4px 0 0; }
+.report-results .report-pass { border-color: var(--green); }
+.report-results .report-action { border-color: var(--amber); background: var(--amber-wash); }
+#report-status { font-size: 14px; overflow-wrap: anywhere; }
+#report-status.is-complete { color: var(--green); }
+
 /* Disclosure */
 details.trouble, details.optional { margin-top: 14px; border-top: 1px dashed var(--border); padding-top: 10px; }
 details.trouble summary, details.optional summary { cursor: pointer; font-size: 12px; font-weight: 600; color: var(--muted); list-style: none; display: inline-flex; align-items: center; gap: 8px; min-height: 28px; }

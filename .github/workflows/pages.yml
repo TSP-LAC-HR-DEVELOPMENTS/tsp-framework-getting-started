@@ -27,14 +27,26 @@ jobs:
       - name: Check JavaScript syntax
         run: node --check app.js
 
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Verify site and onboarding behavior
+        run: |
+          npm ci --ignore-scripts
+          npm test
+          python -m unittest discover -s tests -p 'test_*.py' -v
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
       - name: Prepare static files
-        run: |
-          mkdir _site
-          cp index.html styles.css app.js favicon.svg "TSP Blue - PNG.png" "TSP White - PNG.png" _site/
-          touch _site/.nojekyll
+        run: python tools/build_site.py
 
       - name: Upload static site
         uses: actions/upload-pages-artifact@v4
