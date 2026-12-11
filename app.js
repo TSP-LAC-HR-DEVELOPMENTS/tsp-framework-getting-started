@@ -253,6 +253,82 @@ function initRepositoryName() {
 const visited = new Set();
 let navLinks = [];
 let navSections = [];
+let activeGuidePanel = "get-ready";
+
+function activateGuidePanel(panelId) {
+  const panels = [...document.querySelectorAll("[data-guide-panel]")];
+  if (!panels.some(panel => panel.id === panelId)) return;
+  const focusedPanel = document.activeElement?.closest("[data-guide-panel]");
+  activeGuidePanel = panelId;
+  panels.forEach(panel => { panel.hidden = panel.id !== panelId; });
+  document.querySelectorAll("[data-guide-tab]").forEach(tab => {
+    const selected = tab.dataset.guideTab === panelId;
+    tab.setAttribute("aria-selected", String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+  });
+  document.querySelectorAll("[data-nav-panel]").forEach(group => {
+    group.hidden = group.dataset.navPanel !== panelId;
+  });
+  document.querySelector("#mobile-progress").open = false;
+  if (focusedPanel && focusedPanel.id !== panelId) {
+    document.getElementById(panelId).focus({ preventScroll: true });
+  }
+  const selected = document.querySelector(`[data-guide-tab="${panelId}"] strong`);
+  document.title = `${selected.textContent} · TSP SAP Framework`;
+  updateNavigation();
+}
+
+function followGuideHash() {
+  let id;
+  try { id = decodeURIComponent(window.location.hash.slice(1)); }
+  catch { return; }
+  if (!id) {
+    activateGuidePanel("get-ready");
+    return;
+  }
+  const target = document.getElementById(id);
+  const panel = target?.closest("[data-guide-panel]");
+  if (!panel) return;
+  activateGuidePanel(panel.id);
+  // Preserve links into manual instructions nested inside a closed disclosure.
+  let disclosure = target.closest("details");
+  while (disclosure) {
+    disclosure.open = true;
+    disclosure = disclosure.parentElement?.closest("details");
+  }
+  requestAnimationFrame(() => {
+    if (panel.hidden) return;
+    if (target === panel) window.scrollTo({ top: 0, behavior: "instant" });
+    else target.scrollIntoView({ block: "start", behavior: "instant" });
+  });
+}
+
+function initGuideTabs() {
+  const tabs = [...document.querySelectorAll("[data-guide-tab]")];
+  document.documentElement.classList.add("has-guide-tabs");
+  document.querySelector(".guide-tabs").hidden = false;
+  tabs.forEach((tab, index) => {
+    tab.addEventListener("click", () => {
+      activateGuidePanel(tab.dataset.guideTab);
+      if (window.location.hash === `#${tab.dataset.guideTab}`) window.scrollTo({ top: 0, behavior: "instant" });
+      else window.location.hash = tab.dataset.guideTab;
+    });
+    tab.addEventListener("keydown", event => {
+      let next;
+      if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
+      else if (event.key === "ArrowLeft") next = (index + tabs.length - 1) % tabs.length;
+      else if (event.key === "Home") next = 0;
+      else if (event.key === "End") next = tabs.length - 1;
+      else return;
+      event.preventDefault();
+      tabs[next].focus();
+      tabs[next].click();
+    });
+  });
+  window.addEventListener("hashchange", followGuideHash);
+  activateGuidePanel("get-ready");
+  followGuideHash();
+}
 function stepDone(step) {
   if (setupSections[step]) return reportPassed && setupSections[step].every(key => setupState[key]);
   if (step === "welcome" || step === "workflow") return visited.has(step);
@@ -261,12 +337,14 @@ function stepDone(step) {
 let navUpdatePending = false;
 function updateNavigation() {
   if (!navSections.length) return;
-  let current = navSections[0];
-  navSections.forEach(section => {
+  const visibleSections = navSections.filter(section => section.closest("[data-guide-panel]").id === activeGuidePanel);
+  if (!visibleSections.length) return;
+  let current = visibleSections[0];
+  visibleSections.forEach(section => {
     if (section.getBoundingClientRect().top <= window.innerHeight * 0.3) current = section;
   });
-  const index = navSections.indexOf(current);
-  navSections.slice(0, index).forEach(section => visited.add(section.id));
+  const index = visibleSections.indexOf(current);
+  visibleSections.slice(0, index).forEach(section => visited.add(section.id));
   navLinks.forEach(link => {
     const step = link.dataset.step;
     if (step === current.id) link.setAttribute("aria-current", "step");
@@ -274,9 +352,8 @@ function updateNavigation() {
     if (stepDone(step)) link.dataset.state = "done";
     else delete link.dataset.state;
   });
-  const items = [...document.querySelectorAll("#guide-nav > *")];
   const active = document.querySelector(`#guide-nav a[data-step="${current.id}"]`);
-  const part = items.slice(0, items.indexOf(active)).reverse().find(node => node.classList.contains("nav-label"));
+  const part = active?.closest("[data-nav-panel]")?.querySelector(".nav-label");
   document.querySelector("#mobile-part").textContent = part ? part.firstChild.textContent.trim().toLowerCase() : "";
   document.querySelector("#mobile-step").textContent = active ? active.textContent.trim().replace(/\s+/g, " ") : "";
   navUpdatePending = false;
@@ -302,6 +379,7 @@ function initNavigation() {
 }
 
 initNavigation();
+initGuideTabs();
 initPlatform();
 initSetup();
 initReadinessReport();

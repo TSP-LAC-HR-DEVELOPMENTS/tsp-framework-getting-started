@@ -5,10 +5,12 @@ const test = require('node:test');
 const vm = require('node:vm');
 const { JSDOM } = require('jsdom');
 const root = path.resolve(__dirname, '..');
-function page() {
+function page(hash = '') {
   const dom = new JSDOM(fs.readFileSync(path.join(root, 'index.html'), 'utf8'), {
-    url: 'https://example.test/guide/', runScripts: 'outside-only', pretendToBeVisual: true,
+    url: 'https://example.test/guide/' + hash, runScripts: 'outside-only', pretendToBeVisual: true,
   });
+  dom.window.scrollTo = () => {};
+  dom.window.HTMLElement.prototype.scrollIntoView = function () {};
   vm.runInContext(fs.readFileSync(path.join(root, 'app.js'), 'utf8'), dom.getInternalVMContext());
   return dom;
 }
@@ -27,6 +29,123 @@ test('personal confirmations cannot declare the computer ready', () => {
   assert.equal(dom.window.document.querySelector('#ready-status').classList.contains('is-complete'), false);
   assert.match(dom.window.document.querySelector('#report-status').textContent, /has not checked/);
   dom.window.close();
+});
+
+function assertPanel(dom, expected) {
+  const document = dom.window.document;
+  assert.deepEqual([...document.querySelectorAll('[data-guide-panel]')].filter(panel => !panel.hidden).map(panel => panel.id), [expected]);
+  const selected = [...document.querySelectorAll('[data-guide-tab]')].filter(tab => tab.getAttribute('aria-selected') === 'true');
+  assert.equal(selected.length, 1);
+  assert.equal(selected[0].getAttribute('aria-controls'), expected);
+  assert.equal(selected[0].tabIndex, 0);
+  for (const tab of document.querySelectorAll('[data-guide-tab]')) {
+    assert.equal(document.getElementById(tab.getAttribute('aria-controls')).getAttribute('aria-labelledby'), tab.id);
+    if (tab !== selected[0]) assert.equal(tab.tabIndex, -1);
+  }
+  for (const group of document.querySelectorAll('[data-nav-panel]')) {
+    assert.equal(group.hidden, group.dataset.navPanel !== expected);
+  }
+  for (const current of document.querySelectorAll('[aria-current="step"]')) {
+    assert.equal(current.closest('[data-nav-panel]').dataset.navPanel, expected);
+  }
+}
+
+function navigate(dom, hash) {
+  return new Promise(resolve => {
+    dom.window.addEventListener('hashchange', resolve, { once: true });
+    dom.window.location.hash = hash;
+  });
+}
+
+test('guide opens on Get ready and exposes three accessible tabs', () => {
+  const dom = page();
+  assertPanel(dom, 'get-ready');
+  assert.deepEqual([...dom.window.document.querySelectorAll('[role="tab"] strong')].map(tab => tab.textContent), ['Get ready', 'New project', 'Help']);
+  assert.equal(dom.window.document.querySelector('.guide-tabs').hidden, false);
+  dom.window.document.querySelector('#tab-new-project').click();
+  assertPanel(dom, 'new-project');
+  assert.equal(dom.window.location.hash, '#new-project');
+  assert.match(dom.window.document.title, /^New project/);
+  dom.window.document.querySelector('#tab-support').click();
+  assertPanel(dom, 'support');
+  dom.window.close();
+});
+
+test('existing deep links open the correct tab and nested manual instructions', () => {
+  for (const [hash, expected] of [['#workflow', 'get-ready'], ['#identity', 'new-project'], ['#status-page', 'new-project'], ['#abap', 'support'], ['#help', 'support'], ['#support', 'support'], ['#project-packages', 'new-project'], ['#tool-codex', 'get-ready']]) {
+    const dom = page(hash);
+    assertPanel(dom, expected);
+    let disclosure = dom.window.document.getElementById(hash.slice(1)).closest('details');
+    while (disclosure) {
+      assert.equal(disclosure.open, true);
+      disclosure = disclosure.parentElement?.closest('details');
+    }
+    dom.window.close();
+  }
+});
+
+test('cross-tab anchors and browser Back/Forward follow the URL', async () => {
+  const dom = page('#workflow');
+  dom.window.document.querySelector('.act-exercise').focus();
+  await navigate(dom, '#identity');
+  assertPanel(dom, 'new-project');
+  assert.equal(dom.window.document.activeElement.id, 'new-project');
+  await navigate(dom, '#help');
+  assertPanel(dom, 'support');
+  let changed = new Promise(resolve => dom.window.addEventListener('hashchange', resolve, { once: true }));
+  dom.window.history.back(); await changed;
+  assertPanel(dom, 'new-project');
+  assert.equal(dom.window.location.hash, '#identity');
+  changed = new Promise(resolve => dom.window.addEventListener('hashchange', resolve, { once: true }));
+  dom.window.history.forward(); await changed;
+  assertPanel(dom, 'support');
+  dom.window.close();
+});
+
+test('tab keyboard navigation supports arrows, Home and End with focus', () => {
+  const dom = page();
+  const document = dom.window.document;
+  const press = (id, key, expected) => {
+    document.getElementById(id).dispatchEvent(new dom.window.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+    assertPanel(dom, expected);
+    assert.equal(document.activeElement.dataset.guideTab, expected);
+  };
+  press('tab-get-ready', 'ArrowRight', 'new-project');
+  press('tab-new-project', 'End', 'support');
+  press('tab-support', 'ArrowRight', 'get-ready');
+  press('tab-get-ready', 'ArrowLeft', 'support');
+  press('tab-support', 'Home', 'get-ready');
+  dom.window.close();
+});
+
+test('changing tabs preserves readiness, project inputs and OS choice', () => {
+  const dom = page();
+  const document = dom.window.document;
+  dom.window.loadReadinessReport(report());
+  const confirmation = document.querySelector('[data-setup="codex"]');
+  confirmation.checked = true;
+  confirmation.dispatchEvent(new dom.window.Event('change'));
+  document.querySelector('[data-os-choice="mac"]').click();
+  document.querySelector('#tab-new-project').click();
+  document.querySelector('#client-input').value = 'DEMO';
+  document.querySelector('#tab-support').click();
+  document.querySelector('#tab-new-project').click();
+  assert.equal(document.querySelector('#client-input').value, 'DEMO');
+  document.querySelector('#tab-get-ready').click();
+  assert.equal(confirmation.checked, true);
+  assert.equal(document.documentElement.dataset.os, 'mac');
+  assert.match(document.querySelector('#report-status').textContent, /reported PASS/);
+  dom.window.close();
+});
+
+test('invalid hashes are harmless and the guide remains readable without JavaScript', () => {
+  const dom = page('#%invalid');
+  assertPanel(dom, 'get-ready');
+  dom.window.close();
+  const fallback = new JSDOM(fs.readFileSync(path.join(root, 'index.html'), 'utf8'));
+  assert.equal([...fallback.window.document.querySelectorAll('[data-guide-panel]')].filter(panel => !panel.hidden).length, 3);
+  assert.equal(fallback.window.document.querySelector('.guide-tabs').hidden, true);
+  fallback.window.close();
 });
 test('report renderer recomputes failures and does not trust summary flag', () => {
   const dom = page();

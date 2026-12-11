@@ -8,6 +8,8 @@ Template baseline: `d89033ecb33d906ca9bfcdf567b517145686b123`. Framework publica
 
 The guide takes an ABAP or SAP integration consultant from an unconfigured computer to their first Framework project. Short, plain-English instructions suit Spanish and Portuguese speakers.
 
+Three tabs separate **Get ready** (one-time computer setup), **New project** (each solution), and **Help** (ABAP connections, glossary and troubleshooting). Each tab shows only its own steps on desktop and mobile. Existing section links open the corresponding tab; URL hashes support reload and browser Back/Forward. Arrow keys, Home and End navigate the tab bar. Without JavaScript, all instructions remain readable as one document.
+
 - **Prepare once:** download/extract the setup kit, run the Windows/macOS launcher, install missing tools/extensions, and complete GitHub and Codex sign-in.
 - **Check:** real workstation/GitHub probes produce a local report; the guide displays it locally. Personal Codex confirmations and SAP connection readiness stay separate. Ticking boxes never declares a computer verified.
 - **Prepare each solution:** create/open a private repository, verify access/origin, install its `requirements.txt` in a local `.venv`, and open VS Code with that interpreter.

@@ -8,8 +8,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Getting Started · TSP SAP Framework</title>
   <link rel="icon" href="favicon.svg?v=1" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=2">
-  <script src="app.js?v=2" defer></script>
+  <link rel="stylesheet" href="styles.css?v=3">
+  <script src="app.js?v=3" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -20,6 +20,14 @@
     </div>
   </header>
 
+  <div class="guide-tabs" hidden>
+    <div class="guide-tabs-inner" role="tablist" aria-label="Guide sections">
+      <button type="button" class="guide-tab" id="tab-get-ready" role="tab" aria-controls="get-ready" aria-selected="true" data-guide-tab="get-ready"><strong>Get ready</strong><span>Prepare your computer · once</span></button>
+      <button type="button" class="guide-tab" id="tab-new-project" role="tab" aria-controls="new-project" aria-selected="false" tabindex="-1" data-guide-tab="new-project"><strong>New project</strong><span>Start each solution</span></button>
+      <button type="button" class="guide-tab" id="tab-support" role="tab" aria-controls="support" aria-selected="false" tabindex="-1" data-guide-tab="support"><strong>Help</strong><span>Connections and answers</span></button>
+    </div>
+  </div>
+
   <details class="mobile-progress" id="mobile-progress">
     <summary><span class="mobile-progress-part" id="mobile-part">Get ready</span><span class="mobile-progress-step" id="mobile-step">01 Welcome</span><span class="mobile-progress-toggle" aria-hidden="true">Steps</span></summary>
     <div class="mobile-progress-panel" id="mobile-nav-slot"></div>
@@ -28,21 +36,27 @@
   <div class="page-shell">
     <aside class="sidebar">
       <nav aria-label="Guide progress" id="guide-nav">
+        <div class="guide-nav-group" data-nav-panel="get-ready">
         <p class="nav-label">GET READY <span>Do this once</span></p>
         <a href="#welcome" data-step="welcome"><span class="nav-state" aria-hidden="true"></span><span class="nav-num">01</span> Welcome</a>
         <a href="#workflow" data-step="workflow"><span class="nav-state" aria-hidden="true"></span><span class="nav-num">02</span> How it works</a>
         <a href="#install" data-step="install"><span class="nav-state" aria-hidden="true"></span><span class="nav-num">03</span> Install your tools</a>
         <a href="#ready" data-step="ready"><span class="nav-state" aria-hidden="true"></span><span class="nav-num">04</span> Check your setup</a>
+        </div>
+        <div class="guide-nav-group" data-nav-panel="new-project">
         <p class="nav-label">NEW PROJECT <span>Every solution</span></p>
         <a href="#identity" data-step="identity"><span class="nav-state" aria-hidden="true"></span><span class="nav-num">05</span> Name your solution</a>
         <a href="#project" data-step="project"><span class="nav-state" aria-hidden="true"></span><span class="nav-num">06</span> Create your project</a>
         <a href="#start" data-step="start"><span class="nav-state" aria-hidden="true"></span><span class="nav-num">07</span> Start the Framework</a>
         <a href="#work" data-step="work"><span class="nav-state" aria-hidden="true"></span><span class="nav-num">08</span> Work with Codex</a>
         <a href="#save" data-step="save"><span class="nav-state" aria-hidden="true"></span><span class="nav-num">09</span> Save your work</a>
+        </div>
+        <div class="guide-nav-group" data-nav-panel="support">
         <p class="nav-label">HELP</p>
         <a href="#abap" data-step="abap"><span class="nav-state" aria-hidden="true"></span><span class="nav-num">SAP</span> Connect ABAP tools</a>
         <a href="#glossary" data-step="glossary"><span class="nav-state" aria-hidden="true"></span><span class="nav-num">A–Z</span> Words to know</a>
         <a href="#help" data-step="help" class="nav-help"><span class="nav-state" aria-hidden="true"></span><span class="nav-num">?</span> Troubleshooting</a>
+        </div>
       </nav>
       <div class="os-switch" role="group" aria-label="Show instructions for">
         <span class="os-switch-label">Instructions for</span>
@@ -53,6 +67,7 @@
     </aside>
 
     <main id="main">
+      <div class="guide-panel" id="get-ready" data-guide-panel role="tabpanel" aria-labelledby="tab-get-ready" tabindex="0">
       <!-- ============================== GET READY ============================== -->
       <section id="welcome" class="hero" aria-labelledby="welcome-title">
         <p class="eyebrow"><span class="section-number">01</span> WELCOME</p>
@@ -73,13 +88,13 @@
             <span class="act-label">PART A · GET READY</span>
             <span class="act-title">Prepare your computer</span>
             <span class="act-text">Install the tools and check that each one works. <strong>You do this only once.</strong> The setup kit guides you through it. Account or IT access may take longer.</span>
-            <span class="act-meta">Steps 01–04</span>
+            <span class="act-meta">Get ready tab · steps 01–04</span>
           </a>
           <a class="act act-exercise" href="#identity">
             <span class="act-label">PART B · START A DEVELOPMENT</span>
             <span class="act-title">Your first Framework project</span>
             <span class="act-text">Create a project from the TSP template, start the Framework and learn how to work with Codex.</span>
-            <span class="act-meta">Steps 05–09 · repeat for every new solution</span>
+            <span class="act-meta">New project tab · steps 05–09</span>
           </a>
         </div>
       </section>
@@ -237,10 +252,12 @@ python3 --version</code></pre><button type="button" class="copy-button" data-cop
         </div>
       </section>
 
+      </div>
+      <div class="guide-panel" id="new-project" data-guide-panel role="tabpanel" aria-labelledby="tab-new-project" tabindex="0">
       <!-- ============================== START A DEVELOPMENT ============================== -->
       <div class="part-band" role="presentation">
         <img src="TSP%20White%20-%20PNG.png" alt="" width="1008" height="394">
-        <div><p class="part-band-label">PART B · START A DEVELOPMENT</p><p class="part-band-title">From requirement to SAP solution</p></div>
+        <div><p class="part-band-label">PART B · START A DEVELOPMENT</p><h1 class="part-band-title">Start a new project</h1></div>
       </div>
 
       <section id="identity" class="section" aria-labelledby="identity-title">
@@ -406,6 +423,13 @@ code .</code></pre><button type="button" class="copy-button" data-copy="clone-co
         <p class="small-text">Older projects follow their recorded Framework version. Ask the Technical Lead about an explicit update if milestone synchronization is unavailable. Sending files to GitHub does not approve a Framework decision or replace SAP transports.</p>
       </section>
 
+      </div>
+      <div class="guide-panel" id="support" data-guide-panel role="tabpanel" aria-labelledby="tab-support" tabindex="0">
+      <header class="panel-intro">
+        <p class="eyebrow">HELP</p>
+        <h1>Find the help you need.</h1>
+        <p class="lead">Connect your ABAP tools, look up unfamiliar words or solve a setup problem.</p>
+      </header>
       <!-- ============================== HELP ============================== -->
       <section id="abap" class="section" aria-labelledby="abap-title">
         <div class="section-heading"><span class="section-number">SAP</span><h2 id="abap-title">Connect your ABAP tools</h2></div>
@@ -456,6 +480,7 @@ code .</code></pre><button type="button" class="copy-button" data-copy="clone-co
         <p class="small-text links-line">Official documentation: <a href="https://code.visualstudio.com/docs" target="_blank" rel="noopener noreferrer">VS Code <span aria-hidden="true">↗</span></a> · <a href="https://developers.openai.com/codex/ide" target="_blank" rel="noopener noreferrer">Codex in VS Code <span aria-hidden="true">↗</span></a> · <a href="https://code.visualstudio.com/docs/sourcecontrol/overview" target="_blank" rel="noopener noreferrer">Git in VS Code <span aria-hidden="true">↗</span></a> · <a href="https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template" target="_blank" rel="noopener noreferrer">GitHub templates <span aria-hidden="true">↗</span></a></p>
       </section>
 
+      </div>
       <footer class="page-footer"><span>TSP · LAC HR Technology</span><span>Internal guide</span></footer>
     </main>
   </div>
