@@ -57,3 +57,5 @@ try {
     $env:TSP_NO_PAUSE = $previousPause
     Remove-Item -LiteralPath $fixture -Recurse -Force
 }
+# Expected failing child processes must not become the test runner's exit status.
+exit 0
