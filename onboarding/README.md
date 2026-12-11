@@ -1,4 +1,4 @@
-# TSP Framework setup kit 0.1.1
+# TSP Framework setup kit 0.1.2
 
 Download the ZIP from the TSP getting-started guide and extract it first. You do not need Git, Python, Claude or Codex to download the kit.
 
@@ -20,6 +20,14 @@ Unblock-File -LiteralPath .\setup-windows.ps1
 Under **AllSigned**, every script must have a trusted digital signature, even after unblocking. TSP/IT must review and sign the exact script with an approved code-signing certificate, or provision the tools directly. This unsigned public pilot does not meet AllSigned on its own. Under **Restricted**, IT must provide an approved deployment method or script policy. The launcher does not bypass either policy.
 
 Read-only policy inspection in PowerShell: `Get-ExecutionPolicy -List`. IT can run `setup-windows.ps1 -Mode Setup`, `Check` or `Project` after resolving the applicable policy/signature requirements. See [Microsoft execution policies](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_execution_policies?view=powershell-5.1) and [Unblock-File](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/unblock-file?view=powershell-5.1).
+
+## Windows: VS Code opens but code is not recognized / extensions cannot be listed
+
+Download kit 0.1.2 or newer, extract it into a fresh folder, and use that folder's launcher. Existing tools do not need to be reinstalled. The helper checks standard locations, the registered installation, and an already running custom copy of VS Code without changing the user's global PATH. It reads the executable and active CLI file from the installed `code.cmd`, supporting both classic and versioned resources layouts.
+
+If VS Code is in a custom/portable folder, open that installed editor before rerunning setup. If its active CLI files are missing, complete its update or repair the installation. Errors now distinguish discovery/layout failures, timeouts and exit codes instead of assuming an extension policy problem. Raw captured subprocess errors are not included in readiness reports. Extension installation output/prompts remain visible in the user's console.
+
+The Windows launcher returns to its menu after an action succeeds, fails or is cancelled. Choose 4 to exit. Direct IT invocations with `-Mode Setup`, `Check` or `Project` still execute one action and return its result.
 
 ## What setup does
 
@@ -57,4 +65,4 @@ ABAP FS installation is optional and grants no SAP permission. Follow the guide'
 
 ## Pilot validation
 
-CI checks Python behavior on Windows/macOS/Linux, parses PowerShell on Windows, checks Bash syntax on macOS, and validates packaging/site behavior. Native Windows tests extract the real download and reproduce RemoteSigned with an Internet-marked unsigned fixture, verify file-scoped unblock recovery, and check AllSigned, Restricted and diagnostic-only behavior. They execute only a disposable test fixture; installation, authentication and remote mutations remain mocked. A real clean-laptop install with the team's IT controls and a live authorized DEV/QA connection must still be piloted before a broad rollout. A successful CI run does not claim SAP or tenant acceptance.
+CI checks Python behavior on Windows/macOS/Linux, parses PowerShell on Windows, checks Bash syntax on macOS, and validates packaging/site behavior. Native Windows tests extract the real download and reproduce RemoteSigned with an Internet-marked unsigned fixture, verify file-scoped unblock recovery, and check AllSigned, Restricted and diagnostic-only behavior. Policy tests execute only a disposable script fixture. A separate native integration test downloads the official Microsoft VS Code ZIP, uses isolated user/extension directories, installs and lists a data-only VSIX without executable code, checks the real CLI in a versioned layout, and verifies menu recovery. Tool installation, authentication and remote mutations remain mocked. A real clean-laptop install with the team's IT controls and a live authorized DEV/QA connection must still be piloted before a broad rollout. A successful CI run does not claim SAP or tenant acceptance.

@@ -13,8 +13,20 @@ function Refresh-ToolPath {
         "$env:LOCALAPPDATA\Programs\Git\cmd",
         "$env:ProgramFiles\GitHub CLI"
     )
-    $env:Path = ($extra + @([Environment]::GetEnvironmentVariable('Path', 'User'),
-                           [Environment]::GetEnvironmentVariable('Path', 'Machine'), $env:Path)) -join ';'
+    foreach ($key in @('HKCU:\Software\Microsoft\Windows\CurrentVersion\App Paths\Code.exe',
+                       'HKLM:\Software\Microsoft\Windows\CurrentVersion\App Paths\Code.exe')) {
+        $entry = Get-Item -LiteralPath $key -ErrorAction SilentlyContinue
+        if ($entry) {
+            $native = [Environment]::ExpandEnvironmentVariables(([string]$entry.GetValue('')).Trim('"'))
+            if ($native) { $extra += Join-Path (Split-Path $native -Parent) 'bin' }
+        }
+    }
+    foreach ($native in @(Get-Process -Name Code -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Path -Unique)) {
+        if ($native) { $extra += Join-Path (Split-Path $native -Parent) 'bin' }
+    }
+    $paths = ($extra + @([Environment]::GetEnvironmentVariable('Path', 'User'),
+                        [Environment]::GetEnvironmentVariable('Path', 'Machine'), $env:Path)) -join ';'
+    $env:Path = (($paths -split ';') | Where-Object { $_ } | Select-Object -Unique) -join ';'
 }
 
 function Find-Python {
@@ -48,9 +60,11 @@ function Install-Tool([string]$Id) {
     Refresh-ToolPath
 }
 
-try {
-    if ($Mode -eq 'Menu') {
-        Write-Host "TSP Framework setup kit`n1. Set up my computer`n2. Check my setup`n3. Create/open my project`n4. Exit"
+$interactiveMenu = $Mode -eq 'Menu'
+while ($true) {
+  try {
+    if ($interactiveMenu) {
+        Write-Host "TSP Framework setup kit 0.1.2`n1. Set up my computer`n2. Check my setup`n3. Create/open my project`n4. Exit"
         $choice = Read-Host 'Choose 1-4'
         $Mode = switch ($choice) { '1' { 'Setup' } '2' { 'Check' } '3' { 'Project' } '4' { exit 0 } default { throw 'Choose a listed option.' } }
     }
@@ -58,7 +72,10 @@ try {
     $python = Find-Python
     if ($Mode -eq 'Setup') {
         Write-Host 'Setup keeps existing installations. It installs missing Git, GitHub CLI, Python and VS Code, then offers extensions and sign-in.'
-        if ((Read-Host 'Continue? Type YES') -cne 'YES') { exit 0 }
+        if ((Read-Host 'Continue? Type YES') -cne 'YES') {
+            if ($interactiveMenu) { continue }
+            exit 0
+        }
         $missing = @()
         foreach ($tool in @(@{ Command='git'; Id='Git.Git' },
                              @{ Command='gh'; Id='GitHub.cli' },
@@ -75,8 +92,12 @@ try {
     if (-not $python) { throw 'Python 3.11+ was not found. Choose Set up my computer, or ask IT to install Python, then reopen the kit.' }
     $action = $Mode.ToLowerInvariant()
     & $python (Join-Path $PSScriptRoot 'onboarding.py') $action
-    exit $LASTEXITCODE
-} catch {
+    $tspResult = $LASTEXITCODE
+  } catch {
     Write-Host "Action needed: $($_.Exception.Message)" -ForegroundColor Yellow
-    exit 1
+    $tspResult = 1
+  }
+  if (-not $interactiveMenu) { exit $tspResult }
+  if ($tspResult -ne 0) { Write-Host 'The action stopped. You can fix the reported issue and retry from this menu, or choose 4 to exit.' -ForegroundColor Yellow }
+  Write-Host ''
 }
