@@ -13,7 +13,7 @@ import sys
 import unicodedata
 from datetime import datetime, timezone
 
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 ORG = "TSP-LAC-HR-DEVELOPMENTS"
 TEMPLATE = f"{ORG}/tsp-sap-development-template"
 TEMPLATE_VERSION = "v0.12.1"

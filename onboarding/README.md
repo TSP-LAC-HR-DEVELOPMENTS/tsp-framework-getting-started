@@ -1,11 +1,25 @@
-# TSP Framework setup kit 0.1.0
+# TSP Framework setup kit 0.1.1
 
 Download the ZIP from the TSP getting-started guide and extract it first. You do not need Git, Python, Claude or Codex to download the kit.
 
-- **Windows:** open `Start-Windows.cmd`. If Windows marks the download as blocked, review the ZIP's source and use its Properties → Unblock before extracting, where company policy permits. If PowerShell or installation is restricted, ask IT; do not bypass execution policy. IT can run `setup-windows.ps1 -Mode Setup`, `Check` or `Project` directly.
+- **Windows:** open `Start-Windows.cmd`. It first reports the effective PowerShell policy, the script's signature and its Internet download mark, and stops with a specific recovery instruction when blocked. The pilot's `setup-windows.ps1` is unsigned. The launcher never changes policy, removes a download mark or trusts a certificate automatically. To run only this read-only check, open a terminal in the extracted folder and use `.\Start-Windows.cmd --diagnose`.
 - **macOS:** open `Start-macOS.command`. Alternatively open Terminal, type `bash `, drag `setup-macos.sh` onto Terminal, and press Enter. Missing tools are installed using an existing Homebrew installation. If Homebrew is absent, ask IT to provision it from https://brew.sh or use the manual guide. The kit never installs Homebrew or disables macOS protections.
 
 Choose **1. Set up my computer**, **2. Check my setup**, or **3. Create/open my project**. Rerun the same launcher to resume. Do not run it as administrator unless your IT team requires that for an official installer.
+
+## Windows: unsigned downloaded script
+
+Under **RemoteSigned**, a downloaded, unsigned `.ps1` is blocked by its Internet mark. Review the script from the official TSP download. If your IT policy permits this file, right-click the extracted `setup-windows.ps1` → Properties → Unblock → Apply, then reopen `Start-Windows.cmd`. Unblocking the ZIP after extraction does not necessarily unblock an already extracted script.
+
+Alternatively, in PowerShell opened **in the extracted kit folder**, unblock only this reviewed file:
+
+```powershell
+Unblock-File -LiteralPath .\setup-windows.ps1
+```
+
+Under **AllSigned**, every script must have a trusted digital signature, even after unblocking. TSP/IT must review and sign the exact script with an approved code-signing certificate, or provision the tools directly. This unsigned public pilot does not meet AllSigned on its own. Under **Restricted**, IT must provide an approved deployment method or script policy. The launcher does not bypass either policy.
+
+Read-only policy inspection in PowerShell: `Get-ExecutionPolicy -List`. IT can run `setup-windows.ps1 -Mode Setup`, `Check` or `Project` after resolving the applicable policy/signature requirements. See [Microsoft execution policies](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_execution_policies?view=powershell-5.1) and [Unblock-File](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/unblock-file?view=powershell-5.1).
 
 ## What setup does
 
@@ -43,4 +57,4 @@ ABAP FS installation is optional and grants no SAP permission. Follow the guide'
 
 ## Pilot validation
 
-CI checks Python behavior on Windows/macOS/Linux, parses PowerShell on Windows, checks Bash syntax on macOS, and validates packaging/site behavior. Tests mock installation, authentication and remote mutations. A real clean-laptop install with the team's IT controls and a live authorized DEV/QA connection must still be piloted before a broad rollout. A successful CI run does not claim SAP or tenant acceptance.
+CI checks Python behavior on Windows/macOS/Linux, parses PowerShell on Windows, checks Bash syntax on macOS, and validates packaging/site behavior. Native Windows tests extract the real download and reproduce RemoteSigned with an Internet-marked unsigned fixture, verify file-scoped unblock recovery, and check AllSigned, Restricted and diagnostic-only behavior. They execute only a disposable test fixture; installation, authentication and remote mutations remain mocked. A real clean-laptop install with the team's IT controls and a live authorized DEV/QA connection must still be piloted before a broad rollout. A successful CI run does not claim SAP or tenant acceptance.
