@@ -13,7 +13,7 @@ import sys
 import unicodedata
 from datetime import datetime, timezone
 
-VERSION = "0.1.1"
+VERSION = "0.1.2"
 ORG = "TSP-LAC-HR-DEVELOPMENTS"
 TEMPLATE = f"{ORG}/tsp-sap-development-template"
 TEMPLATE_VERSION = "v0.12.1"
@@ -28,7 +28,7 @@ class OnboardingError(Exception):
     pass
 
 
-def run(args, *, cwd=None, interactive=False, timeout=45, env=None):
+def run(args, *, cwd=None, interactive=False, timeout=45, env=None, failure_detail=False):
     """No shell interpolation. Never include subprocess output in error reports."""
     child_env = os.environ.copy()
     child_env.update({"GIT_TERMINAL_PROMPT": "0", "GH_PROMPT_DISABLED": "1"})
@@ -44,38 +44,105 @@ def run(args, *, cwd=None, interactive=False, timeout=45, env=None):
             stderr=None if interactive else subprocess.DEVNULL,
             text=True, timeout=None if interactive else timeout, check=False,
         )
+        if result.returncode and failure_detail:
+            return result.returncode, f"The command returned exit code {result.returncode}."
         return result.returncode, (result.stdout or "").strip()
-    except (OSError, subprocess.TimeoutExpired):
+    except subprocess.TimeoutExpired:
+        return 1, f"The command did not finish within {timeout} seconds." if failure_detail else ""
+    except OSError as error:
+        if failure_detail:
+            number = getattr(error, "winerror", None) or error.errno
+            return 1, f"Windows could not start the command (error {number})." if sys.platform == "win32" else f"The command could not start (error {number})."
         return 1, ""
 
 
 def executable(name):
-    found = shutil.which(name)
+    # Windows also ships an extensionless POSIX `code` script. Select the CMD CLI.
+    found = (shutil.which("code.cmd") if name == "code" and sys.platform == "win32" else None) or shutil.which(name)
     if found:
         return found
     candidates = []
     if name == "code":
-        candidates = [Path("/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"),
-                      Path.home() / "Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"]
         if sys.platform == "win32":
-            candidates += [Path(os.environ.get("LOCALAPPDATA", "")) / "Programs/Microsoft VS Code/bin/code.cmd",
-                           Path(os.environ.get("ProgramFiles", "C:/Program Files")) / "Microsoft VS Code/bin/code.cmd"]
-    return next((str(p) for p in candidates if p.is_file()), None)
+            candidates = [Path(os.environ.get("LOCALAPPDATA", "")) / "Programs/Microsoft VS Code/bin/code.cmd",
+                           Path(os.environ.get("ProgramFiles", "C:/Program Files")) / "Microsoft VS Code/bin/code.cmd",
+                           Path(os.environ.get("ProgramFiles(x86)", "C:/Program Files (x86)")) / "Microsoft VS Code/bin/code.cmd"]
+        else:
+            candidates = [Path("/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"),
+                          Path.home() / "Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"]
+    available = next((str(p) for p in candidates if p.is_file()), None)
+    if available or name != "code" or sys.platform != "win32":
+        return available
+    # App Paths supports a custom install without changing the user's PATH.
+    try:
+        import winreg
+        for hive in (winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE):
+            for view in (winreg.KEY_WOW64_64KEY, winreg.KEY_WOW64_32KEY):
+                try:
+                    with winreg.OpenKey(hive, r"Software\Microsoft\Windows\CurrentVersion\App Paths\Code.exe", 0, winreg.KEY_READ | view) as key:
+                        value = winreg.QueryValueEx(key, "")[0]
+                        if not isinstance(value, str):
+                            continue
+                        native = Path(os.path.expandvars(value.strip('"')))
+                    candidate = native.parent / "bin/code.cmd"
+                    if candidate.is_file():
+                        return str(candidate)
+                except OSError:
+                    continue
+    except ImportError:
+        pass
+    # A running custom/portable copy can be located read-only. Never inspect argv.
+    status, paths = run(["powershell.exe", "-NoLogo", "-NoProfile", "-Command",
+                         "Get-Process -Name Code -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Path -Unique"], timeout=15)
+    if not status:
+        for value in paths.splitlines():
+            native = Path(value.strip())
+            candidate = native.parent / "bin/code.cmd"
+            if native.name.lower() == "code.exe" and candidate.is_file():
+                return str(candidate)
+    return None
 
 
-def code_command(args, *, timeout=45):
+def windows_code_entrypoint(code):
+    """Read the active paths from Microsoft's launcher; never evaluate batch text."""
+    launcher = Path(code).resolve()
+    if launcher.suffix.lower() == ".exe":
+        launcher = launcher.parent / "bin/code.cmd"
+    elif not launcher.suffix:
+        launcher = launcher.with_suffix(".cmd")
+    if launcher.suffix.lower() not in {".cmd", ".bat"} or not launcher.is_file():
+        raise OnboardingError("The Windows VS Code launcher code.cmd was not found. Check where code resolves in CMD.")
+    root = launcher.parent.parent.resolve()
+    try:
+        content = launcher.read_text(encoding="utf-8-sig")
+    except (OSError, UnicodeError):
+        raise OnboardingError("The installed VS Code launcher could not be read.") from None
+    # Both classic and versioned updates use quoted %~dp0-relative paths.
+    match = re.search(r'^\s*"(%~dp0[^"\r\n]+\.exe)"\s+"(%~dp0[^"\r\n]+cli\.js)"([^\r\n]*)', content, re.I | re.M)
+    if not match:
+        raise OnboardingError("The installed code.cmd has an unsupported format. Check code --list-extensions in CMD.")
+    paths = [(launcher.parent / value[5:].replace("\\", "/")).resolve() for value in match.group(1, 2)]
+    native, cli = paths
+    if any(not path.is_relative_to(root) for path in paths) or [part.lower() for part in cli.parts[-4:]] != ["resources", "app", "out", "cli.js"]:
+        raise OnboardingError("The installed code.cmd does not reference a supported local VS Code CLI.")
+    if not native.is_file() or not cli.is_file():
+        raise OnboardingError("VS Code's active launcher points to missing files. Finish its update or repair VS Code, then rerun setup.")
+    flags = ["--ms-enable-electron-run-as-node"] if "--ms-enable-electron-run-as-node" in match.group(3).split() else []
+    return [native, cli, *flags]
+
+
+def code_command(args, *, timeout=45, interactive=False):
     code = executable("code")
     if not code:
-        return 1, ""
-    if sys.platform == "win32" and Path(code).suffix.lower() in {".cmd", ".bat"}:
-        # Invoke the bundled Node entry directly: no cmd.exe handling of user paths.
-        root = Path(code).parent.parent
-        native = root / "Code.exe"
-        cli = root / "resources/app/out/cli.js"
-        if not native.is_file() or not cli.is_file():
-            return 1, ""
-        return run([native, cli, *args], env={"ELECTRON_RUN_AS_NODE": "1"}, timeout=timeout)
-    return run([code, *args], timeout=timeout)
+        return 1, "VS Code's command was not found. Install VS Code or reopen the setup kit after installation."
+    if sys.platform == "win32":
+        try:
+            command = windows_code_entrypoint(code)
+        except (OnboardingError, OSError) as error:
+            return 1, str(error) if isinstance(error, OnboardingError) else "The installed VS Code paths could not be inspected."
+        # Use the launcher's exact active version, with native argv and no cmd.exe.
+        return run([*command, *args], env={"ELECTRON_RUN_AS_NODE": "1", "VSCODE_DEV": ""}, timeout=timeout, interactive=interactive, failure_detail=True)
+    return run([code, *args], timeout=timeout, interactive=interactive, failure_detail=True)
 
 
 def git(args, **kwargs):
@@ -138,8 +205,8 @@ def diagnose(repository=None, project=None, abap=False):
     for tool, label in (("git", "Git"), ("gh", "GitHub CLI")):
         status, _ = run([executable(tool) or tool, "--version"])
         items.append(check(tool, label, status == 0, f"Run Set up my computer to install {label}."))
-    status, _ = code_command(["--version"])
-    items.append(check("vscode", "VS Code", status == 0, "Install VS Code, then reopen the setup kit."))
+    status, detail = code_command(["--version"])
+    items.append(check("vscode", "VS Code", status == 0, detail or "Install VS Code, then reopen the setup kit."))
     status, extensions = code_command(["--list-extensions"])
     installed = set(extensions.lower().splitlines()) if status == 0 else set()
     for key, extension in EXTENSIONS.items():
@@ -215,19 +282,19 @@ def ask_yes(question, default=False):
 def setup():
     if not all(executable(tool) for tool in ("git", "gh", "code")):
         raise OnboardingError("First run Start-Windows.cmd or Start-macOS.command and choose Set up my computer.")
+    status, listed = code_command(["--list-extensions"])
+    if status:
+        raise OnboardingError("VS Code could not list extensions. " + (listed or "The CLI did not return a result.") + " Open the installed VS Code and retry from this menu. If it still fails, use its Extensions view and share this exact message with TSP support.")
     extensions = dict(EXTENSIONS)
     if ask_yes("Will you work with ABAP? Install ABAP FS (no SAP connection is made)?"):
         extensions["abap_extension"] = ABAP_EXTENSION
-    status, listed = code_command(["--list-extensions"])
-    if status:
-        raise OnboardingError("VS Code could not list extensions. Close it, reopen setup, or ask IT about extension policy.")
     installed = set(listed.lower().splitlines())
     for extension in extensions.values():
         if extension not in installed:
             print(f"Installing VS Code extension: {extension}")
-            status, _ = code_command(["--install-extension", extension], timeout=300)
+            status, detail = code_command(["--install-extension", extension], timeout=300, interactive=True)
             if status:
-                raise OnboardingError(f"Could not install {extension}. Check the Marketplace/IT policy, then rerun setup.")
+                raise OnboardingError(f"Could not install {extension}. {detail} Review the installer output above, then retry from the menu.")
     for key, label in (("user.name", "Your name for Git commits"), ("user.email", "Your TSP email for Git commits")):
         if not git(["config", "--global", "--get", key])[1]:
             value = input(f"{label} (Enter to skip): ").strip()

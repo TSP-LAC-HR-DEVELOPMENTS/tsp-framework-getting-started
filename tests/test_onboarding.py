@@ -86,7 +86,7 @@ class DiagnosticTests(unittest.TestCase):
             if "--list-extensions" in args:
                 return 0, "\n".join(kit.EXTENSIONS.values())
             return 0, "sha HEAD"
-        with patch.object(kit, "run", side_effect=recording_run), patch.object(kit, "executable", side_effect=lambda n: n):
+        with patch.object(kit, "run", side_effect=recording_run), patch.object(kit, "executable", side_effect=lambda n: n), patch.object(kit, "windows_code_entrypoint", return_value=["code"]):
             report = kit.diagnose(kit.ORG + "/DEMO_INT-01_Name")
         self.assertTrue(report["automated_checks_passed"])
         flattened = [arg for call in calls for arg in call]
@@ -193,6 +193,27 @@ class ProjectTests(unittest.TestCase):
 
 
 class SetupTests(unittest.TestCase):
+    def test_vscode_failure_is_reported_before_asking_about_abap(self):
+        with patch.object(kit, "executable", side_effect=lambda n: n), \
+             patch.object(kit, "code_command", return_value=(1, "VS Code's active launcher points to missing files.")), \
+             patch("builtins.input") as prompt:
+            with self.assertRaisesRegex(kit.OnboardingError, "active launcher points to missing files"):
+                kit.setup()
+            prompt.assert_not_called()
+
+    def test_optional_abap_yes_or_no_can_proceed_past_extension_listing(self):
+        for abap in (False, True):
+            installed = list(kit.EXTENSIONS.values()) + ([kit.ABAP_EXTENSION] if abap else [])
+            with self.subTest(abap=abap), patch("builtins.input", side_effect=["y" if abap else "n", "y", "n"]), \
+                 patch.object(kit, "executable", side_effect=lambda n: n), \
+                 patch.object(kit, "code_command", return_value=(0, "\n".join(installed))), \
+                 patch.object(kit, "git", return_value=(0, "existing-identity")), \
+                 patch.object(kit, "github_json", return_value={"login": "synthetic-consultant"}), \
+                 patch.object(kit, "gh") as remote, patch.object(kit, "diagnose", return_value={"automated_checks_passed": True}), \
+                 patch.object(kit, "write_report"):
+                self.assertTrue(kit.setup())
+                remote.assert_not_called()
+
     def test_setup_preserves_existing_identity_and_does_not_reauthenticate(self):
         answers = ["n", "y", "n"]  # no ABAP, correct account, keep credential helper
         with patch("builtins.input", side_effect=answers), patch.object(kit, "executable", side_effect=lambda n: n), \

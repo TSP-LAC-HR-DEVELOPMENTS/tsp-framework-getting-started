@@ -40,6 +40,9 @@ jobs:
         if: runner.os == 'Windows'
         shell: powershell
         run: ./tools/test-windows-policy.ps1
+      - name: Verify real VS Code CLI and Windows menu recovery
+        if: runner.os == 'Windows'
+        run: python tools/test_windows_code.py
       - uses: actions/upload-artifact@v4
         with:
           name: onboarding-pilot-${{ runner.os }}

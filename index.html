@@ -125,10 +125,10 @@
         <div class="section-heading"><span class="section-number">03</span><h2 id="install-title">Set up your computer</h2></div>
         <p class="lead">One setup kit helps you install the tools and sign in. You do not need Git, Python or an AI agent to download it.</p>
         <div class="setup-download verify-card">
-          <p class="eyebrow">ASSISTED SETUP · PILOT 0.1.1</p>
+          <p class="eyebrow">ASSISTED SETUP · PILOT 0.1.2</p>
           <p><strong>Before you start:</strong> have your TSP-provided Codex account and GitHub account ready. Accept the TSP organization invitation. On a company-managed laptop, ask IT whether WinGet/Homebrew and extensions are allowed.</p>
-          <a class="button button-primary" href="downloads/tsp-framework-setup.zip?v=0.1.1" download>Download the setup kit · Windows + macOS</a>
-          <p class="small-text"><a href="downloads/tsp-framework-setup.zip.sha256?v=0.1.1">SHA-256 checksum</a> · <a href="https://github.com/TSP-LAC-HR-DEVELOPMENTS/tsp-framework-getting-started/tree/main/onboarding" target="_blank" rel="noopener noreferrer">Read the scripts and instructions</a>. This first version still needs a clean-laptop pilot with the team's IT settings.</p>
+          <a class="button button-primary" href="downloads/tsp-framework-setup.zip?v=0.1.2" download>Download the setup kit · Windows + macOS</a>
+          <p class="small-text"><a href="downloads/tsp-framework-setup.zip.sha256?v=0.1.2">SHA-256 checksum</a> · <a href="https://github.com/TSP-LAC-HR-DEVELOPMENTS/tsp-framework-getting-started/tree/main/onboarding" target="_blank" rel="noopener noreferrer">Read the scripts and instructions</a>. This first version still needs a clean-laptop pilot with the team's IT settings.</p>
         </div>
         <ol class="steps">
           <li><h3>Extract the ZIP</h3><p>Save it on your computer and extract all files. Keep the extracted folder so you can rerun the kit.</p></li>
@@ -137,7 +137,7 @@
             <p class="os-mac">Open <strong>Start-macOS.command</strong>. Or open Terminal, type <code>bash </code>, drag <strong>setup-macos.sh</strong> onto Terminal, then press Enter. If Homebrew is missing, ask IT to provision it from <a href="https://brew.sh" target="_blank" rel="noopener noreferrer">brew.sh</a>, or use the manual instructions below.</p>
             <p>Choose <strong>1. Set up my computer</strong>. It detects existing tools and installs missing Git, GitHub CLI, Python and VS Code. Review installer prompts. It then installs the Python and Codex extensions and offers ABAP FS if you work with ABAP.</p>
           </li>
-          <li><h3>Complete sign-in</h3><p>Enter missing Git commit details when asked. Finish GitHub sign-in in your browser, including MFA/SSO. Check the GitHub username shown before linking Git to that account. The utility asks before changing the GitHub credential helper.</p><p>Open VS Code and sign in to the <strong>Codex</strong> panel with the account TSP provides. Send <code>hello</code> and check that it answers. Use project-limited permissions with approval requests for broader actions.</p></li>
+          <li><h3>Complete sign-in</h3><p>Enter missing Git commit details when asked. Finish GitHub sign-in in your browser, including MFA/SSO. Check the GitHub username shown before linking Git to that account. The utility asks before changing the GitHub credential helper.</p><p>If VS Code was open while tools were installed, save your work and restart it once. Sign in to the <strong>Codex</strong> panel with the account TSP provides. Send <code>hello</code> and check that it answers. Use project-limited permissions with approval requests for broader actions.</p></li>
         </ol>
         <p class="expect"><span>Expected result</span> The utility prints check results and the location of a local <code>readiness.json</code> file. Continue to step 04.</p>
         <p class="small-text">GitHub CLI is used by the utility; you do not need to learn its commands. This path uses the Codex VS Code extension. Claude and a separate Codex CLI installation are not prerequisites. The kit never connects to SAP or approves Framework decisions.</p>
@@ -153,6 +153,12 @@
           <div class="code-block"><pre><code id="windows-unblock">Unblock-File -LiteralPath .\setup-windows.ps1</code></pre><button type="button" class="copy-button" data-copy="windows-unblock">Copy</button></div>
           <p>Read-only diagnosis: from a terminal in the kit folder run <code>.\Start-Windows.cmd --diagnose</code>. To inspect policy scopes, run <code>Get-ExecutionPolicy -List</code> in PowerShell. No installer runs in diagnostic mode.</p>
           <p class="small-text"><a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_execution_policies?view=powershell-5.1" target="_blank" rel="noopener noreferrer">Microsoft: execution policies</a> · <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/unblock-file?view=powershell-5.1" target="_blank" rel="noopener noreferrer">Microsoft: Unblock-File</a></p>
+        </details>
+        <details class="manual-setup trouble-standalone" id="windows-vscode-cli">
+          <summary>Windows: VS Code opens, but code is not recognized or extensions cannot be listed</summary>
+          <p>Use <strong>setup kit 0.1.2 or newer</strong> and extract it into a fresh folder before reopening the launcher. It locates VS Code directly, even when the terminal cannot find <code>code</code>, and supports VS Code's current update layout.</p>
+          <p>If you use a custom or portable installation, open that VS Code before retrying setup. If the new message says its active files are missing, finish the VS Code update or repair that installation.</p>
+          <p>Extension installs now show their output. After a failed or cancelled action, the Windows launcher returns to the menu; choose <strong>4. Exit</strong> when you want to close it. If it still fails, give TSP support the exact message shown.</p>
         </details>
         <details class="manual-setup"><summary>Manual installation and sign-in instructions</summary>
         <article class="tool-card" id="tool-vscode">
@@ -482,6 +488,7 @@ code .</code></pre><button type="button" class="copy-button" data-copy="clone-co
           <div><p class="eyebrow">INSTALLATION OR ACCESS PROBLEM</p><p>Contact <strong>Guido Reboredo</strong> (HR Technology Director).</p></div>
         </div>
         <dl class="layer-help">
+          <div class="os-win"><dt><span class="layer-tag">VS CODE</span>The editor opens but code is not recognized / extensions cannot be listed</dt><dd>Use the <a href="#windows-vscode-cli">updated Windows setup recovery</a>. Kit 0.1.2 locates the installed editor directly and returns to the menu after a failed action.</dd></div>
           <div class="os-win"><dt><span class="layer-tag">WINDOWS</span>setup-windows.ps1 is not digitally signed</dt><dd>Open <a href="#windows-signature">Windows script recovery</a>. RemoteSigned with a downloaded file, AllSigned and Restricted need different actions. The launcher reports which case applies.</dd></div>
           <div><dt><span class="layer-tag">VS CODE</span>I cannot find a command or extension</dt><dd>Type the command name in Command Palette exactly as shown. If nothing appears, install the extension and run <strong>Developer: Reload Window</strong>.</dd></div>
           <div><dt><span class="layer-tag">CODEX</span>Not signed in, or no answer</dt><dd>Open the Codex panel and sign in again. Check your internet connection. Start a new chat with the <strong>+</strong> button.</dd></div>

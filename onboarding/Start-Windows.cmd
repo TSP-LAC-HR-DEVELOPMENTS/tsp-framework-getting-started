@@ -4,7 +4,7 @@ cd /d "%~dp0"
 set "TSP_SETUP_SCRIPT=%~dp0setup-windows.ps1"
 set "TSP_DIAGNOSE_ONLY=0"
 if /i "%~1"=="--diagnose" set "TSP_DIAGNOSE_ONLY=1"
-echo TSP Framework setup kit - Windows policy check
+echo TSP Framework setup kit 0.1.2 - Windows policy check
 powershell.exe -NoLogo -NoProfile -Command "$ErrorActionPreference='Stop'; if (-not (Test-Path -LiteralPath $env:TSP_SETUP_SCRIPT -PathType Leaf)) { exit 24 }; $policy=Get-ExecutionPolicy; $signature=(Get-AuthenticodeSignature -LiteralPath $env:TSP_SETUP_SCRIPT).Status.ToString(); $zone=Get-Content -LiteralPath $env:TSP_SETUP_SCRIPT -Stream Zone.Identifier -ErrorAction SilentlyContinue; $downloaded=[bool]($zone -match '^ZoneId=[34]$'); Write-Host ('Effective policy: '+$policy); Write-Host ('Script signature: '+$signature); Write-Host ('Internet download mark: '+$downloaded); if ($policy -eq 'Restricted') { exit 20 }; if ($policy -eq 'AllSigned' -and $signature -eq 'NotSigned') { exit 21 }; if ($policy -eq 'RemoteSigned' -and $downloaded -and $signature -eq 'NotSigned') { exit 22 }; if ($signature -ne 'Valid' -and $signature -ne 'NotSigned') { exit 23 }; exit 0"
 set "TSP_RESULT=%ERRORLEVEL%"
 if "%TSP_RESULT%"=="20" goto policy_restricted
