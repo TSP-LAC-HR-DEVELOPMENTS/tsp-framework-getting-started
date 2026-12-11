@@ -42,7 +42,7 @@ def main():
     if sys.platform != "win32":
         raise RuntimeError("Run this integration test on Windows.")
     with tempfile.TemporaryDirectory(prefix="TSP O'Brien & Code ") as temporary:
-        base = Path(temporary)
+        base = Path(temporary).resolve()
         kit_dir = base / "kit"
         with zipfile.ZipFile(ARCHIVE) as archive:
             archive.extractall(kit_dir)
