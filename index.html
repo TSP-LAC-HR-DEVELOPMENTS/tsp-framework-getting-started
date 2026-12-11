@@ -281,6 +281,7 @@ python3 --version</code></pre><button type="button" class="copy-button" data-cop
           <p>Reopen the setup kit and choose <strong>3. Create/open my project</strong>. Choose an existing private TSP repository, or create one using the Client, Solution ID and short name from step 05.</p>
           <p>The utility previews the exact name, private visibility and local folder. Type <code>CREATE</code> only after reviewing a new repository's details. It checks write permission, clones the project, installs its <code>requirements.txt</code> into <code>.venv</code>, and opens a VS Code workspace using that Python environment.</p>
           <p>Review the repository before agreeing to install its requirements. If an installation fails, fix the reported issue and rerun <strong>Open existing</strong>. The utility preserves the repository and existing settings.</p>
+          <p>If VS Code keeps an earlier Python selection, open Command Palette → <strong>Python: Select Interpreter</strong> → choose this project's <strong>.venv</strong>. The utility sets its default; it does not overwrite a previous selection.</p>
           <p class="small-text">Existing projects keep their current Framework version. The kit does not approve gates, push changes or grant SAP access.</p>
         </div>
         <details class="manual-setup"><summary>Create and prepare the project manually</summary>

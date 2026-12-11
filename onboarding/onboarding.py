@@ -349,6 +349,7 @@ def project_flow():
     write_report(diagnose(repository, project), report_file)
     if code_command(["--new-window", str(workspace)])[0]:
         raise OnboardingError(f"Project prepared. Open this workspace in VS Code manually: {workspace}")
+    print("In VS Code, confirm Python: Select Interpreter uses this project's .venv. A previous interpreter selection can override the new default.")
     print('\nNext: in this project\'s Codex panel, sign in and say "Start a new project." For an existing project, ask "What should I do next?"')
 
 

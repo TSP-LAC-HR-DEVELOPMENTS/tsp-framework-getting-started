@@ -33,6 +33,8 @@ Existing projects require a private repository and write access. New projects co
 
 The utility clones the repository or verifies an existing folder's origin. It asks before trusting project requirements, creates a local `.venv`, installs that project's `requirements.txt`, and opens a local VS Code workspace selecting its Python interpreter. The workspace/report stay outside the repository; `.venv` is excluded locally through Git's `info/exclude`. Existing project settings, source, state, approvals and remotes are not rewritten. On a failed install, fix access and rerun Open existing; do not delete the repository. If a clone left an incomplete folder, ask IT to inspect it or choose another parent folder.
 
+The workspace sets `.venv` as the default interpreter. If VS Code retains a previously selected interpreter, use Command Palette → Python: Select Interpreter → this project's `.venv`. A default cannot override an existing Python extension selection; the utility does not edit the extension's private storage.
+
 The utility never starts framework tasks, grants trust, approves gates, commits, pushes, connects to SAP, starts MCP, activates objects or transports anything. A user allows the project's reviewed VS Code tasks when opening it. Local preparation is independent from lifecycle approval.
 
 ## ABAP
